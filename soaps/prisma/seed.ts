@@ -291,6 +291,45 @@ export async function main() {
     }
   }
 
+  // ── 3b. Suppliers ─────────────────────────────────────────────────
+  console.log('🚚 Seeding primary suppliers…');
+  const supplierSeeds = [
+    {
+      name: 'Bramble Berry',
+      slug: 'bramble-berry',
+      websiteUrl: 'https://www.brambleberry.com/',
+      searchUrlTemplate: 'https://www.brambleberry.com/search?q={{query}}',
+      notes: 'Small amounts of base oils and decorative additives (dried flowers, botanicals, clays).',
+    },
+    {
+      name: "Crafter's Choice",
+      slug: 'crafters-choice',
+      websiteUrl: 'https://www.crafters-choice.com/',
+      searchUrlTemplate: 'https://www.crafters-choice.com/search?q={{query}}',
+      notes: 'Large amounts of base oils and Lye (NaOH).',
+    },
+    {
+      name: 'Eden Botanicals',
+      slug: 'eden-botanicals',
+      websiteUrl: 'https://www.edenbotanicals.com/',
+      searchUrlTemplate: 'https://www.edenbotanicals.com/catalogsearch/result/?q={{query}}',
+      notes: 'Primary supplier for essential oils and aromatics.',
+    },
+  ];
+  for (const sup of supplierSeeds) {
+    await prisma.supplier.upsert({
+      where: { slug: sup.slug },
+      update: {
+        name: sup.name,
+        websiteUrl: sup.websiteUrl,
+        searchUrlTemplate: sup.searchUrlTemplate,
+        notes: sup.notes,
+      },
+      create: sup,
+    });
+    console.log(`   ✓ ${sup.name}`);
+  }
+
   // ── 4. Ingredients ────────────────────────────────────────────────
   console.log('🧪 Seeding ingredients…');
   for (const data of ingredients) {

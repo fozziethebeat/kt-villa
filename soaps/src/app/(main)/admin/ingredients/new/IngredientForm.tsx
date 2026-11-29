@@ -8,6 +8,11 @@ import { RecipeType } from '@/lib/generated/prisma'
 // @ts-ignore
 import { useFormStatus } from 'react-dom'
 
+interface SupplierOption {
+    id: string
+    name: string
+}
+
 function SubmitButton() {
     const { pending } = useFormStatus()
     return (
@@ -21,7 +26,7 @@ const initialState: IngredientState = {
     error: {},
 }
 
-export function IngredientForm() {
+export function IngredientForm({ suppliers }: { suppliers: SupplierOption[] }) {
     const [state, formAction] = useActionState(createIngredient, initialState)
     const [type, setType] = useState<RecipeType>(RecipeType.BASE)
 
@@ -45,7 +50,7 @@ export function IngredientForm() {
                 </div>
                 <div>
                     <label htmlFor="unit" className="block text-sm font-medium text-gray-700">Unit</label>
-                    <Input name="unit" id="unit" defaultValue="g" className="mt-1" placeholder="g, ml, oz" />
+                    <Input name="unit" id="unit" defaultValue="g" className="mt-1" placeholder="g" />
                     {state?.error?.unit && (
                         <p className="text-red-500 text-sm mt-1">{state.error.unit[0]}</p>
                     )}
@@ -77,6 +82,72 @@ export function IngredientForm() {
                         />
                         <span className="text-sm text-gray-700">Style</span>
                     </label>
+                </div>
+            </div>
+
+            <div className="pt-2 border-t space-y-4">
+                <h3 className="text-sm font-semibold text-gray-800">Restock Settings (Optional)</h3>
+
+                <div>
+                    <label htmlFor="preferredSupplierId" className="block text-sm font-medium text-gray-700">
+                        Preferred Supplier
+                    </label>
+                    <select
+                        name="preferredSupplierId"
+                        id="preferredSupplierId"
+                        className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    >
+                        <option value="">Unassigned / Boutique</option>
+                        {suppliers.map((s) => (
+                            <option key={s.id} value={s.id}>
+                                {s.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                    <div>
+                        <label htmlFor="reorderThreshold" className="block text-sm font-medium text-gray-700">
+                            Low-Stock Threshold (g)
+                        </label>
+                        <Input
+                            name="reorderThreshold"
+                            id="reorderThreshold"
+                            type="number"
+                            step="1"
+                            min="0"
+                            className="mt-1"
+                            placeholder={type === RecipeType.BASE ? 'e.g. 500' : 'e.g. 30'}
+                        />
+                    </div>
+                    <div>
+                        <label htmlFor="defaultRestockQty" className="block text-sm font-medium text-gray-700">
+                            Default Restock Qty (g)
+                        </label>
+                        <Input
+                            name="defaultRestockQty"
+                            id="defaultRestockQty"
+                            type="number"
+                            step="1"
+                            min="0"
+                            className="mt-1"
+                            placeholder={type === RecipeType.BASE ? 'e.g. 1000' : 'e.g. 100'}
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label htmlFor="supplierProductUrl" className="block text-sm font-medium text-gray-700">
+                        Direct Product URL
+                    </label>
+                    <Input
+                        name="supplierProductUrl"
+                        id="supplierProductUrl"
+                        type="url"
+                        className="mt-1"
+                        placeholder="https://www.brambleberry.com/..."
+                    />
                 </div>
             </div>
 

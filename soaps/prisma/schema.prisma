@@ -15,13 +15,118 @@ model Entity {
 }
 
 model Ingredient {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  quantity  Float    @default(0)
-  unit      String   @default("g")
-  notes     String?
-  updatedAt DateTime @updatedAt
-  type      RecipeType @default(STYLE)
+  id                  String                 @id @default(uuid())
+  name                String                 @unique
+  quantity            Float                  @default(0)
+  unit                String                 @default("g")
+  notes               String?
+  updatedAt           DateTime               @updatedAt
+  type                RecipeType             @default(STYLE)
+  reorderThreshold    Float?
+  defaultRestockQty   Float?
+  preferredSupplierId String?
+  preferredSupplier   Supplier?              @relation(fields: [preferredSupplierId], references: [id], onDelete: SetNull)
+  supplierProductUrl  String?
+  supplierMappings    SupplierItemMapping[]
+  restockItems        RestockOrderItem[]
+  transactions        InventoryTransaction[]
+}
+
+model Supplier {
+  id                String                @id @default(uuid())
+  name              String                @unique
+  slug              String                @unique
+  websiteUrl        String
+  searchUrlTemplate String?
+  notes             String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  ingredients       Ingredient[]
+  itemMappings      SupplierItemMapping[]
+  restockOrders     RestockOrder[]
+}
+
+model SupplierItemMapping {
+  id               String     @id @default(uuid())
+  supplierId       String
+  supplier         Supplier   @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  ingredientId     String
+  ingredient       Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  supplierSku      String?
+  supplierItemName String
+  defaultPackGrams Float?
+  productUrl       String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@unique([supplierId, supplierItemName])
+  @@index([supplierId, supplierSku])
+}
+
+model RestockOrder {
+  id                  String                 @id @default(uuid())
+  supplierId          String
+  supplier            Supplier               @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  status              RestockOrderStatus     @default(DRAFT)
+  externalOrderNumber String?
+  orderedAt           DateTime?
+  receivedAt          DateTime?
+  invoiceUrl          String?
+  notes               String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  items               RestockOrderItem[]
+  transactions        InventoryTransaction[]
+
+  @@index([supplierId, status])
+}
+
+enum RestockOrderStatus {
+  DRAFT
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+model RestockOrderItem {
+  id                    String       @id @default(uuid())
+  orderId               String
+  order                 RestockOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  ingredientId          String?
+  ingredient            Ingredient?  @relation(fields: [ingredientId], references: [id], onDelete: SetNull)
+  requestedName         String
+  requestedQty          Float
+  receivedQty           Float?
+  rawInvoiceDescription String?
+  isOneOff              Boolean      @default(false)
+  checkedInCart         Boolean      @default(false)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([orderId])
+}
+
+model InventoryTransaction {
+  id             String                     @id @default(uuid())
+  ingredientId   String
+  ingredient     Ingredient                 @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  delta          Float
+  previousQty    Float
+  newQty         Float
+  reason         InventoryTransactionReason
+  restockOrderId String?
+  restockOrder   RestockOrder?              @relation(fields: [restockOrderId], references: [id], onDelete: SetNull)
+  notes          String?
+  createdAt      DateTime                   @default(now())
+
+  @@index([ingredientId])
+  @@index([restockOrderId])
+}
+
+enum InventoryTransactionReason {
+  RESTOCK
+  MANUAL_EDIT
+  BATCH_USAGE
 }
 
 model MagicCode {

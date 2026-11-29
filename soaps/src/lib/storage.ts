@@ -82,4 +82,13 @@ function createImageSaver() {
 
 const imageSaver = createImageSaver();
 
-export { ImageSaver, GCPImageSaver, imageSaver };
+async function uploadInvoicePdf(pdfBuffer: Buffer, fileName: string): Promise<string | null> {
+  try {
+    return await imageSaver.uploadImage(pdfBuffer, `invoices/${fileName}`, 'application/pdf');
+  } catch (error) {
+    console.warn('Invoice PDF GCS upload skipped/failed:', error);
+    return null;
+  }
+}
+
+export { ImageSaver, GCPImageSaver, imageSaver, uploadInvoicePdf };

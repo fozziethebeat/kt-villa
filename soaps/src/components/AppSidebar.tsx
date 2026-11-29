@@ -1,4 +1,4 @@
-import { Home, Book, Package, Layers, Droplets, Users, Link2 } from 'lucide-react';
+import { Home, Book, Package, Layers, Droplets, Users, Link2, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 
 import { headers } from 'next/headers';
@@ -53,6 +53,11 @@ const ADMIN_ITEMS = [
     title: 'Inventory',
     url: '/admin/ingredients',
     icon: Package,
+  },
+  {
+    title: 'Restock Orders',
+    url: '/admin/restock',
+    icon: ShoppingCart,
   },
   {
     title: 'Batches',

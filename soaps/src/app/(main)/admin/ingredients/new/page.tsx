@@ -2,8 +2,11 @@ import { IngredientForm } from './IngredientForm'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { ensureDefaultSuppliers } from '@/lib/suppliers'
 
-export default function NewIngredientPage() {
+export default async function NewIngredientPage() {
+    const suppliers = await ensureDefaultSuppliers()
+
     return (
         <div className="container mx-auto py-10 px-4 md:px-8">
             <div className="mb-6">
@@ -19,7 +22,7 @@ export default function NewIngredientPage() {
                 </p>
             </div>
 
-            <IngredientForm />
+            <IngredientForm suppliers={suppliers} />
         </div>
     )
 }
