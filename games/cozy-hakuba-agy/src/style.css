@@ -155,6 +155,21 @@
       border-color: #e4be73;
       color: #7c4d12;
     }
+    &.music-pill {
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      &:hover {
+        border-color: var(--terracotta);
+      }
+      &.active {
+        background: #e3f0e5;
+        border-color: #7eb08c;
+        color: #264d32;
+      }
+      &.muted {
+        color: var(--ink-muted);
+      }
+    }
   }
 
   .workspace-shell {

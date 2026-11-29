@@ -20,6 +20,7 @@ import {
   mountOideSobaFramePuzzle,
   mountTsugaikeBoardwalkPuzzle,
 } from '../puzzles/phase3Puzzles';
+import { musicEngine } from '../audio/musicEngine';
 
 export class UIController {
   private scene: OverworldScene;
@@ -36,6 +37,7 @@ export class UIController {
 
     store.subscribe((st) => {
       this.renderAll();
+      this.syncMusic();
       if (st.harmonyAchieved && !this.harmonyShown) {
         this.harmonyShown = true;
         window.setTimeout(() => {
@@ -44,6 +46,9 @@ export class UIController {
         }, 650);
       }
     });
+
+    musicEngine.subscribe(() => this.updateMusicButton());
+    this.updateMusicButton();
 
     const charDialog = document.getElementById('dialog-char-select') as HTMLDialogElement | null;
     if (charDialog && !store.getState().started) {
@@ -56,6 +61,7 @@ export class UIController {
     const dlg = document.getElementById(id) as HTMLDialogElement | null;
     if (dlg && !dlg.open) {
       dlg.showModal();
+      this.syncMusic();
     }
   }
 
@@ -64,6 +70,32 @@ export class UIController {
     if (dlg && dlg.open) {
       dlg.close();
       dlg.returnValue = '';
+      this.syncMusic();
+    }
+  }
+
+  private syncMusic(): void {
+    const st = store.getState();
+    const awake = st.regions[st.currentRegion].stewardHelped;
+    const vanOpen =
+      Boolean((document.getElementById('dialog-van-interior') as HTMLDialogElement | null)?.open) ||
+      Boolean((document.getElementById('dialog-service-minigame') as HTMLDialogElement | null)?.open);
+    musicEngine.syncGameState(st.season, awake, vanOpen);
+  }
+
+  private updateMusicButton(): void {
+    const btn = document.getElementById('btn-music-toggle');
+    if (!btn) return;
+    const status = musicEngine.getStatus();
+    if (status.loading) {
+      btn.textContent = '🎵 Tuning...';
+      btn.className = 'stat-pill music-pill';
+    } else if (!status.playing || status.muted) {
+      btn.textContent = '🔇 Music Off';
+      btn.className = 'stat-pill music-pill muted';
+    } else {
+      btn.textContent = `🎵 ${status.suiteTitle}`;
+      btn.className = 'stat-pill music-pill active';
     }
   }
 
@@ -71,7 +103,12 @@ export class UIController {
     document.querySelectorAll('dialog').forEach((dlg) => {
       dlg.addEventListener('close', () => {
         dlg.returnValue = '';
+        this.syncMusic();
       });
+    });
+
+    document.getElementById('btn-music-toggle')?.addEventListener('click', () => {
+      void musicEngine.togglePlayMute();
     });
 
     document.getElementById('btn-open-van')?.addEventListener('click', () => {
@@ -305,6 +342,8 @@ export class UIController {
       const name = nameInput?.value || 'Yuki';
       store.startNewJourney(name, this.selectedGender, this.selectedPersonality);
       this.closeModalSafely('dialog-char-select');
+      this.syncMusic();
+      void musicEngine.start();
       this.showToast(`Welcome to Hakuba, ${name}!`);
     });
   }
