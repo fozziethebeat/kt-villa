@@ -15,12 +15,18 @@ import {
   mountHakuba47PizzaPuzzle,
   mountIwatakeTrailPuzzle,
 } from '../puzzles/phase2Puzzles';
+import {
+  mountAokikoFireflyPuzzle,
+  mountOideSobaFramePuzzle,
+  mountTsugaikeBoardwalkPuzzle,
+} from '../puzzles/phase3Puzzles';
 
 export class UIController {
   private scene: OverworldScene;
   private selectedModuleToPlace: string = 'espresso_bar';
   private selectedGender: Gender = 'female';
   private selectedPersonality: PersonalityId = 'barista';
+  private harmonyShown: boolean = false;
 
   constructor(scene: OverworldScene) {
     this.scene = scene;
@@ -28,8 +34,15 @@ export class UIController {
     this.bindGlobalEvents();
     this.renderAll();
 
-    store.subscribe(() => {
+    store.subscribe((st) => {
       this.renderAll();
+      if (st.harmonyAchieved && !this.harmonyShown) {
+        this.harmonyShown = true;
+        window.setTimeout(() => {
+          this.renderHarmonyModal();
+          this.openModalSafely('dialog-harmony');
+        }, 650);
+      }
     });
 
     const charDialog = document.getElementById('dialog-char-select') as HTMLDialogElement | null;
@@ -358,15 +371,25 @@ export class UIController {
         <div class="van-left-column">
           <div class="van-chassis-banner">
             <div>
-              <strong>${st.vanTier === 1 ? 'Kei Micro-Camper (4×3)' : 'Retro 4WD Overland (6×3)'}</strong>
+              <strong>${
+                st.vanTier === 1
+                  ? 'Kei Micro-Camper (4×3)'
+                  : st.vanTier === 2
+                  ? 'Retro 4WD Overland (6×3)'
+                  : '☀️ Silent Solar Overland Coach (6×4)'
+              }</strong>
               <div class="sub-note">${REGION_MAP[st.currentRegion].name} · ${st.season === 'winter' ? '❄️ Winter' : '🌱 Green'}</div>
             </div>
             ${
               st.vanTier === 1
-                ? `<button type="button" id="btn-upgrade-chassis" class="secondary-btn">⬆️ Upgrade Van (¥${
+                ? `<button type="button" id="btn-upgrade-chassis" class="secondary-btn">⬆️ Upgrade to Tier 2 4WD (¥${
                     st.personality === 'tinkerer' ? 680 : 800
                   })</button>`
-                : `<span class="chip-btn active">✓ Tier 2 4WD</span>`
+                : st.vanTier === 2
+                ? `<button type="button" id="btn-upgrade-chassis" class="secondary-btn">☀️ Upgrade to Tier 3 Solar (¥${
+                    st.personality === 'tinkerer' ? 1190 : 1400
+                  })</button>`
+                : `<span class="chip-btn active">☀️ Max Tier 3 Solar</span>`
             }
           </div>
 
@@ -647,8 +670,14 @@ export class UIController {
       mountIwatakeTrailPuzzle(body, st.personality, puzzleCallbacks);
     } else if (regDef.puzzleType === 'botanical') {
       mountGoryuBotanicalPuzzle(body, st.personality, puzzleCallbacks);
-    } else {
+    } else if (regDef.puzzleType === 'pizza_oven') {
       mountHakuba47PizzaPuzzle(body, st.personality, puzzleCallbacks);
+    } else if (regDef.puzzleType === 'boardwalk') {
+      mountTsugaikeBoardwalkPuzzle(body, st.personality, puzzleCallbacks);
+    } else if (regDef.puzzleType === 'soba_frame') {
+      mountOideSobaFramePuzzle(body, st.personality, puzzleCallbacks);
+    } else {
+      mountAokikoFireflyPuzzle(body, st.personality, puzzleCallbacks);
     }
   }
 
@@ -656,26 +685,36 @@ export class UIController {
     const body = document.getElementById('valley-atlas-body');
     if (!body) return;
     const st = store.getState();
+    const awakeCount = REGIONS.filter((r) => st.regions[r.id].stewardHelped).length;
+    const pivotCount = REGIONS.filter((r) => st.regions[r.id].greenPivotBuilt).length;
 
     body.innerHTML = `
-      <p class="sub-note">Wake up each sub-region and build its Summer Pivot to bring year-round life to Hakuba. Mountain resorts (#5–#7) require the Tier 2 4WD Overland Van.</p>
+      <div class="puzzle-top-info">
+        <p class="sub-note">Wake all 10 Hakuba sub-regions &amp; build Summer Pivots for Four-Season Harmony!</p>
+        <div class="puzzle-status-pills">
+          <span class="chip-btn active">✨ Awake: ${awakeCount}/10</span>
+          <span class="chip-btn">🌱 Pivots: ${pivotCount}/10</span>
+          <span class="chip-btn">🚐 Tier ${st.vanTier}/3</span>
+        </div>
+      </div>
       <div class="atlas-grid">
         ${REGIONS.map((r) => {
           const prog = st.regions[r.id];
           const isCurrent = st.currentRegion === r.id;
           const needsTier2 = Boolean(r.requiresTier2Van && st.vanTier < 2);
+          const needsTier3 = Boolean(r.requiresTier3SolarVan && st.vanTier < 3);
           return `
             <div class="atlas-card ${prog.unlocked ? 'unlocked' : 'locked'} ${isCurrent ? 'current' : ''}">
               <div class="atlas-card-top">
                 <span>#${r.number} ${r.name}</span>
                 <span class="atlas-status">
                   ${
-                    !r.isPlayable
-                      ? 'Phase 3'
-                      : prog.stewardHelped
+                    prog.stewardHelped
                       ? '✨ Awake'
                       : prog.unlocked
-                      ? needsTier2
+                      ? needsTier3
+                        ? '☀️ Needs Solar'
+                        : needsTier2
                         ? '⛰️ Needs 4WD'
                         : 'Open'
                       : '🔒 Locked'
@@ -694,13 +733,13 @@ export class UIController {
                     }>${
                       isCurrent
                         ? '🚐 Parked Here'
+                        : needsTier3
+                        ? '☀️ Needs Tier 3 Solar Van'
                         : needsTier2
                         ? '🏔️ Needs Tier 2 4WD Van'
                         : '🚐 Drive Here'
                     }</button>`
-                  : `<div class="atlas-lock-note">${
-                      r.isPlayable ? 'Wake previous region to unlock' : `Phase 3 Pivot: ${r.greenPivotTitle}`
-                    }</div>`
+                  : `<div class="atlas-lock-note">Wake previous region to unlock</div>`
               }
             </div>
           `;
@@ -719,6 +758,52 @@ export class UIController {
           this.showToast(res.reason);
         }
       });
+    });
+  }
+
+  public renderHarmonyModal(): void {
+    const body = document.getElementById('harmony-modal-body');
+    if (!body) return;
+    const st = store.getState();
+    const awakeCount = REGIONS.filter((r) => st.regions[r.id].stewardHelped).length;
+    const pivotCount = REGIONS.filter((r) => st.regions[r.id].greenPivotBuilt).length;
+
+    body.innerHTML = `
+      <div class="harmony-celebration-card">
+        <div class="harmony-hero-art">
+          ${getProtagonistPortraitSvg(st.gender, st.personality, st.season)}
+          <div class="harmony-stars">🏔️ ✨ 🚐 ☀️ 🏮 🌸 ❄️</div>
+        </div>
+        <h3>Congratulations, ${st.playerName}!</h3>
+        <p class="sub-note">
+          From your very first morning stepping off the Oito Line at Hakuba Station to guiding fireflies across mirror-clear Lake Aokiko in your Silent Solar Overland Coach, you’ve brought year-round warmth and community back to the entire Hakuba Valley!
+        </p>
+        <div class="van-build-stats-bar">
+          <div class="build-stat-box">
+            <span class="bs-label">✨ Regions Awake</span>
+            <span class="bs-val">${awakeCount} / 10</span>
+          </div>
+          <div class="build-stat-box">
+            <span class="bs-label">🌱 Summer Pivots</span>
+            <span class="bs-val">${pivotCount} / 10</span>
+          </div>
+          <div class="build-stat-box">
+            <span class="bs-label">☕ Guests Served</span>
+            <span class="bs-val">${st.customersServedTotal}</span>
+          </div>
+          <div class="build-stat-box">
+            <span class="bs-label">💰 Savings</span>
+            <span class="bs-val">¥${st.yen.toLocaleString()}</span>
+          </div>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" id="btn-keep-exploring" class="primary-cta-btn">🚐 Keep Living the Hakuba Van Life</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-keep-exploring')?.addEventListener('click', () => {
+      this.closeModalSafely('dialog-harmony');
     });
   }
 }

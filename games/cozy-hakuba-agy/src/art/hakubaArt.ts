@@ -167,6 +167,21 @@ export function getModuleIllustrationSvg(moduleId: string): string {
         <line x1="46" y1="24" x2="36" y2="34" stroke="#FAF5EB" stroke-width="2.2" stroke-linecap="round"/>
         <circle cx="46" cy="24" r="2.5" fill="#FAF5EB"/>
       </svg>`,
+    solar_matcha_bar: `
+      <svg viewBox="0 0 80 64" width="58" height="46" aria-hidden="true">
+        <rect x="10" y="26" width="60" height="26" rx="6" fill="#E6C99E" stroke="#4A3B32" stroke-width="2.2"/>
+        <path d="M18 26 C18 42 42 42 42 26 Z" fill="#4D7C5B" stroke="#4A3B32" stroke-width="2"/>
+        <ellipse cx="30" cy="26" rx="12" ry="4" fill="#8CC098" stroke="#4A3B32" stroke-width="1.8"/>
+        <rect x="48" y="14" width="18" height="10" rx="2" fill="#3B5978" stroke="#4A3B32" stroke-width="1.8"/>
+        <line x1="57" y1="14" x2="57" y2="24" stroke="#9EC2DD" stroke-width="1.2"/>
+      </svg>`,
+    kayak_lantern_rack: `
+      <svg viewBox="0 0 80 64" width="58" height="46" aria-hidden="true">
+        <path d="M8 38 Q40 22 72 38 Q40 50 8 38 Z" fill="#7FC4C7" stroke="#4A3B32" stroke-width="2.2"/>
+        <ellipse cx="40" cy="37" rx="12" ry="4.5" fill="#FAF5EB" stroke="#4A3B32" stroke-width="1.6"/>
+        <line x1="18" y1="20" x2="62" y2="20" stroke="#8C5E3C" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="62" cy="18" r="5" fill="#F6C453" stroke="#4A3B32" stroke-width="1.6"/>
+      </svg>`,
   };
   return icons[moduleId] || '';
 }
@@ -291,27 +306,27 @@ export function registerHakubaTextures(scene: Phaser.Scene, gender: Gender, pers
     registerCanvasTexture(scene, 'player_sprite', c);
   }
 
-  // 2. Retro Cream & Sage Kei Camper Van (Tier 1 & Tier 2)
-  for (const tier of [1, 2] as const) {
-    const [c, ctx] = makeCanvas(180, 128);
-    const bodyW = tier === 1 ? 116 : 138;
-    const startX = (180 - bodyW) / 2;
+  // 2. Retro Cream & Sage Kei Camper Van (Tier 1, Tier 2 4WD, Tier 3 Silent Solar Coach)
+  for (const tier of [1, 2, 3] as const) {
+    const [c, ctx] = makeCanvas(196, 134);
+    const bodyW = tier === 1 ? 116 : tier === 2 ? 138 : 156;
+    const startX = (196 - bodyW) / 2;
 
     // Warm shadow under van & awning rug
-    ctx.fillStyle = 'rgba(230, 162, 60, 0.16)';
+    ctx.fillStyle = tier === 3 ? 'rgba(94, 181, 186, 0.2)' : 'rgba(230, 162, 60, 0.16)';
     ctx.beginPath();
-    ctx.roundRect(startX - 14, 72, bodyW + 28, 42, 16);
+    ctx.roundRect(startX - 14, 76, bodyW + 28, 42, 16);
     ctx.fill();
 
     // Striped Canvas Awning
-    ctx.fillStyle = '#D86442';
+    ctx.fillStyle = tier === 3 ? '#2E7D8C' : '#D86442';
     ctx.strokeStyle = '#4A3B32';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(startX + 18, 46);
-    ctx.lineTo(startX + bodyW - 14, 46);
-    ctx.lineTo(startX + bodyW - 4, 62);
-    ctx.lineTo(startX + 12, 62);
+    ctx.moveTo(startX + 18, 48);
+    ctx.lineTo(startX + bodyW - 14, 48);
+    ctx.lineTo(startX + bodyW - 4, 64);
+    ctx.lineTo(startX + 12, 64);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -319,17 +334,34 @@ export function registerHakubaTextures(scene: Phaser.Scene, gender: Gender, pers
     // White awning stripes
     ctx.fillStyle = '#FAF5EB';
     for (let sx = startX + 24; sx < startX + bodyW - 22; sx += 22) {
-      ctx.fillRect(sx, 48, 10, 12);
+      ctx.fillRect(sx, 50, 10, 12);
     }
 
-    // Roof rack / Pop-up tent
-    if (tier === 2) {
+    // Roof rack / Pop-up tent / Tier 3 Solar Panel Array
+    if (tier === 3) {
+      // Sleek Solar Panel Deck on Roof
+      ctx.fillStyle = '#3B5978';
+      ctx.beginPath();
+      ctx.roundRect(startX + 14, 22, bodyW - 34, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#9EC2DD';
+      ctx.lineWidth = 1.5;
+      for (let px = startX + 34; px < startX + bodyW - 24; px += 22) {
+        ctx.beginPath();
+        ctx.moveTo(px, 22);
+        ctx.lineTo(px, 36);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#4A3B32';
+      ctx.lineWidth = 2.4;
+    } else if (tier === 2) {
       ctx.fillStyle = '#4D7C5B';
       ctx.beginPath();
-      ctx.moveTo(startX + 14, 38);
-      ctx.lineTo(startX + 34, 16);
-      ctx.lineTo(startX + bodyW - 16, 16);
-      ctx.lineTo(startX + bodyW - 10, 38);
+      ctx.moveTo(startX + 14, 40);
+      ctx.lineTo(startX + 34, 18);
+      ctx.lineTo(startX + bodyW - 16, 18);
+      ctx.lineTo(startX + bodyW - 10, 40);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -337,58 +369,58 @@ export function registerHakubaTextures(scene: Phaser.Scene, gender: Gender, pers
       ctx.strokeStyle = '#6E5B4E';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(startX + 20, 28, bodyW - 42, 10, 4);
+      ctx.roundRect(startX + 20, 30, bodyW - 42, 10, 4);
       ctx.stroke();
     }
 
-    // Van Lower Body (Sage Green) + Upper Body (Warm Cream)
+    // Van Body (Cream Upper + Tier Lower Accent)
     ctx.fillStyle = '#FAF5EB';
     ctx.strokeStyle = '#4A3B32';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(startX, 36, bodyW, 56, 14);
+    ctx.roundRect(startX, 38, bodyW, 58, 14);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = tier === 1 ? '#7FA68A' : '#D86442';
+    ctx.fillStyle = tier === 1 ? '#7FA68A' : tier === 2 ? '#D86442' : '#4E9499';
     ctx.beginPath();
-    ctx.roundRect(startX + 1, 64, bodyW - 2, 28, [0, 0, 13, 13]);
+    ctx.roundRect(startX + 1, 66, bodyW - 2, 29, [0, 0, 13, 13]);
     ctx.fill();
 
     // Glowing Serving Window
     ctx.fillStyle = '#FCE694';
     ctx.beginPath();
-    ctx.roundRect(startX + 22, 44, 48, 22, 5);
+    ctx.roundRect(startX + 22, 46, tier === 3 ? 66 : 48, 22, 5);
     ctx.fill();
     ctx.stroke();
 
     // Front Windshield
     ctx.fillStyle = '#B8D4E8';
     ctx.beginPath();
-    ctx.roundRect(startX + bodyW - 32, 43, 24, 21, 5);
+    ctx.roundRect(startX + bodyW - 32, 45, 24, 21, 5);
     ctx.fill();
     ctx.stroke();
 
     // Cute Wheels
     ctx.fillStyle = '#3B2F2B';
     ctx.beginPath();
-    ctx.arc(startX + 26, 94, 11, 0, Math.PI * 2);
-    ctx.arc(startX + bodyW - 26, 94, 11, 0, Math.PI * 2);
+    ctx.arc(startX + 26, 98, 11, 0, Math.PI * 2);
+    ctx.arc(startX + bodyW - 26, 98, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#FAF5EB';
     ctx.beginPath();
-    ctx.arc(startX + 26, 94, 5, 0, Math.PI * 2);
-    ctx.arc(startX + bodyW - 26, 94, 5, 0, Math.PI * 2);
+    ctx.arc(startX + 26, 98, 5, 0, Math.PI * 2);
+    ctx.arc(startX + bodyW - 26, 98, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cute Wooden A-frame Menu Board beside van
+    // Wooden Menu Board
     ctx.fillStyle = '#8C5E3C';
     ctx.beginPath();
-    ctx.roundRect(startX - 18, 74, 16, 22, 3);
+    ctx.roundRect(startX - 18, 76, 16, 22, 3);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#FAF5EB';
-    ctx.fillRect(startX - 15, 78, 10, 12);
+    ctx.fillRect(startX - 15, 80, 10, 12);
 
     registerCanvasTexture(scene, `van_tier_${tier}`, c);
   }
@@ -402,6 +434,9 @@ export function registerHakubaTextures(scene: Phaser.Scene, gender: Gender, pers
     { key: 'steward_iwatake', coat: '#2E7D8C', hat: '#FAF5EB', prop: 'cap' },
     { key: 'steward_goryu', coat: '#6E5AA8', hat: '#8CC098', prop: 'headband' },
     { key: 'steward_hakuba47', coat: '#D86442', hat: '#3B2F2B', prop: 'beanie' },
+    { key: 'steward_tsugaike', coat: '#4D7C5B', hat: '#FAF5EB', prop: 'headband' },
+    { key: 'steward_oide', coat: '#B5843F', hat: '#5C4332', prop: 'cap' },
+    { key: 'steward_aokiko', coat: '#4E9499', hat: '#E6A23C', prop: 'beanie' },
   ];
   for (const s of stewards) {
     const [c, ctx] = makeCanvas(64, 86);
@@ -585,6 +620,35 @@ export function registerHakubaTextures(scene: Phaser.Scene, gender: Gender, pers
     ctx.ellipse(24, 27, 7, 4, -0.2, 0, Math.PI * 2);
     ctx.fill();
     registerCanvasTexture(scene, 'prop_stone', c);
+  }
+  // Phase 3 Forage Props: Buckwheat Bundle & Driftwood Oar
+  {
+    const [c, ctx] = makeCanvas(56, 52);
+    ctx.fillStyle = '#E5CFA8';
+    ctx.strokeStyle = '#4A3B32';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(14, 18, 28, 18, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#D86442';
+    ctx.fillRect(25, 16, 6, 22);
+    registerCanvasTexture(scene, 'prop_buckwheat', c);
+  }
+  {
+    const [c, ctx] = makeCanvas(56, 52);
+    ctx.fillStyle = '#A67249';
+    ctx.strokeStyle = '#4A3B32';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(8, 25, 30, 6, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(42, 28, 10, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    registerCanvasTexture(scene, 'prop_oar', c);
   }
 
   // 5. Steaming Ashiyu Footbath / Onsen Prop AND Takibi Campfire Hearth Prop

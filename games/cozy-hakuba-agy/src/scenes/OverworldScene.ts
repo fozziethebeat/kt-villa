@@ -573,6 +573,97 @@ export class OverworldScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
       this.buildingContainer.add([g, sign]);
+    } else if (regionId === 'tsugaike') {
+      // Tsugaike Kogen: Summit Bell Arch & Elevated Highland Boardwalk
+      g.fillStyle(0x4a3b32, 0.14);
+      g.fillEllipse(540, 232, 380, 26);
+      // Cedar Bell Tower Arch
+      g.fillStyle(timber, 1);
+      g.lineStyle(2.4, 0x4a3b32, 0.75);
+      g.fillRect(465, 92, 16, 134);
+      g.fillRect(595, 92, 16, 134);
+      g.fillRoundedRect(450, 82, 176, 18, 6);
+      g.strokeRoundedRect(450, 82, 176, 18, 6);
+      // Golden Tsugaike Bell
+      g.fillStyle(awakened ? 0xe6a23c : 0x9e968d, 1);
+      g.fillCircle(538, 128, 20);
+      g.strokeCircle(538, 128, 20);
+      // Elevated Cedar Boardwalk Deck
+      g.fillStyle(0xc99c6b, 1);
+      g.fillRoundedRect(350, 196, 380, 30, 6);
+      g.strokeRoundedRect(350, 196, 380, 30, 6);
+      const sign = this.add
+        .text(538, 72, '栂池高原  TSUGAIKE NATURE PARK', {
+          fontFamily: "'Hiragino Maru Gothic ProN', 'Georgia', serif",
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#2e2723',
+          backgroundColor: '#faf5eb',
+          padding: { x: 10, y: 3 },
+        })
+        .setOrigin(0.5);
+      this.buildingContainer.add([g, sign]);
+    } else if (regionId === 'oide') {
+      // Oide Suspension Bridge & Thatched Shinshu Cottage + 1998 Jump Tower
+      g.fillStyle(0x7fc4c7, awakened ? 0.65 : 0.3);
+      g.fillRoundedRect(320, 202, 440, 32, 12);
+      // Suspension Bridge Towers & Cables
+      g.fillStyle(timber, 1);
+      g.lineStyle(2.4, 0x4a3b32, 0.8);
+      g.fillRect(420, 118, 12, 96);
+      g.fillRect(640, 118, 12, 96);
+      g.strokeLineShape(new Phaser.Geom.Line(375, 196, 426, 124));
+      g.strokeLineShape(new Phaser.Geom.Line(426, 124, 536, 168));
+      g.strokeLineShape(new Phaser.Geom.Line(536, 168, 646, 124));
+      g.strokeLineShape(new Phaser.Geom.Line(646, 124, 695, 196));
+      g.fillStyle(0xc99c6b, 1);
+      g.fillRect(380, 186, 310, 14);
+      g.strokeRect(380, 186, 310, 14);
+      // Thatched Cottage Roof on the left bank
+      g.fillStyle(wallCream, 1);
+      g.fillRoundedRect(300, 150, 80, 52, 4);
+      g.fillStyle(0x9e7b56, 1);
+      g.fillTriangle(288, 154, 340, 108, 392, 154);
+      const sign = this.add
+        .text(536, 102, '大出の吊橋  OIDE HERITAGE BRIDGE', {
+          fontFamily: "'Hiragino Maru Gothic ProN', 'Georgia', serif",
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#2e2723',
+          backgroundColor: '#faf5eb',
+          padding: { x: 10, y: 3 },
+        })
+        .setOrigin(0.5);
+      this.buildingContainer.add([g, sign]);
+    } else if (regionId === 'aokiko') {
+      // Lake Aokiko: Mirror-Clear Crystal Lake + Cedar Boathouse Pier
+      g.fillStyle(awakened ? 0x5eb5ba : 0x8ea3a6, 0.72);
+      g.fillRoundedRect(260, 178, 560, 56, 24);
+      g.lineStyle(2, 0xfaf5eb, 0.6);
+      g.strokeLineShape(new Phaser.Geom.Line(330, 206, 470, 206));
+      g.strokeLineShape(new Phaser.Geom.Line(560, 198, 720, 198));
+      // Cedar Boathouse Sanctuary
+      g.fillStyle(wallCream, 1);
+      g.lineStyle(2.4, 0x4a3b32, 0.75);
+      g.fillRoundedRect(445, 118, 190, 74, 8);
+      g.strokeRoundedRect(445, 118, 190, 74, 8);
+      g.fillStyle(awakened ? 0x2e7d8c : 0x7e888c, 1);
+      g.fillTriangle(430, 122, 540, 72, 650, 122);
+      g.strokeTriangle(430, 122, 540, 72, 650, 122);
+      g.fillStyle(winGlow, 1);
+      g.fillRoundedRect(485, 140, 42, 34, 4);
+      g.fillRoundedRect(552, 140, 42, 34, 4);
+      const sign = this.add
+        .text(540, 66, '青木湖  LAKE AOKIKO SANCTUARY', {
+          fontFamily: "'Hiragino Maru Gothic ProN', 'Georgia', serif",
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#2e2723',
+          backgroundColor: '#faf5eb',
+          padding: { x: 10, y: 3 },
+        })
+        .setOrigin(0.5);
+      this.buildingContainer.add([g, sign]);
     }
 
     // Green Season Pivot Visual Illustration (Tarp tent / E-bike rack / Flower planter!)
@@ -591,7 +682,7 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
-  private drawVanExterior(regionId: RegionId, vanTier: 1 | 2): void {
+  private drawVanExterior(regionId: RegionId, vanTier: 1 | 2 | 3): void {
     this.vanContainer.removeAll(true);
     const regDef = REGION_MAP[regionId];
     const parkingZone = regDef.zones.find((z) => z.type === 'parking');
@@ -672,6 +763,10 @@ export class OverworldScene extends Phaser.Scene {
             ? 'prop_seed'
             : zone.itemReward === 'River Stone'
             ? 'prop_stone'
+            : zone.itemReward === 'Buckwheat Bundle'
+            ? 'prop_buckwheat'
+            : zone.itemReward === 'Driftwood Oar'
+            ? 'prop_oar'
             : 'prop_cedar';
         const prop = this.add.image(0, 0, propKey);
         if (isCollected) {

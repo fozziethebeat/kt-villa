@@ -96,6 +96,7 @@ export interface RegionDef {
   stewardPortraitColor: string;
   isPlayable: boolean;
   requiresTier2Van?: boolean;
+  requiresTier3SolarVan?: boolean;
   defaultUnlocked: boolean;
   winterTrafficBase: number;
   greenTrafficBase: number;
@@ -104,7 +105,17 @@ export interface RegionDef {
   questDescription: string;
   fetchItemName: string;
   fetchItemRequired: number;
-  puzzleType: 'pipes' | 'stove' | 'routes' | 'lanterns' | 'mtb_trail' | 'botanical' | 'pizza_oven';
+  puzzleType:
+    | 'pipes'
+    | 'stove'
+    | 'routes'
+    | 'lanterns'
+    | 'mtb_trail'
+    | 'botanical'
+    | 'pizza_oven'
+    | 'boardwalk'
+    | 'soba_frame'
+    | 'firefly_lake';
   puzzleTitle: string;
   greenPivotTitle: string;
   greenPivotCost: number;
@@ -138,7 +149,8 @@ export interface GameState {
   reputation: number;
   currentRegion: RegionId;
   vanParkedAndOpen: boolean;
-  vanTier: 1 | 2;
+  vanTier: 1 | 2 | 3;
+  harmonyAchieved: boolean;
   gridCols: number;
   gridRows: number;
   ownedModules: string[];

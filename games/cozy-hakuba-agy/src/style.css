@@ -1556,4 +1556,152 @@
       min-height: 1.3rem;
     }
   }
+
+  /* Phase 3 Puzzles & Endgame Celebration */
+  .boardwalk-marsh-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.55rem;
+  }
+
+  .marsh-span-slot {
+    background: #e1eff0;
+    border: 2px dashed #5eb5ba;
+    border-radius: 12px;
+    padding: 0.7rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    color: var(--ink-dark);
+    font-weight: 700;
+    &:hover:not(:disabled) {
+      border-color: var(--terracotta);
+      background: #fdf4ea;
+    }
+    &.ok {
+      background: #e3f0e5;
+      border-style: solid;
+      border-color: #7eb08c;
+      cursor: default;
+    }
+    & .marsh-visual {
+      font-size: 1.15rem;
+    }
+  }
+
+  .plank-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .postcard-viewfinder {
+    position: relative;
+    height: 124px;
+    background: linear-gradient(180deg var(--in-oklab), #c2d9ec, #e4f0e8);
+    border: 2.5px solid var(--ink-dark);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vf-scene {
+    font-size: 2.6rem;
+    letter-spacing: 0.25em;
+    transition: transform 0.16s ease;
+  }
+
+  .vf-reticle {
+    position: absolute;
+    inset-block: 14px;
+    width: 190px;
+    border: 2.5px dashed var(--terracotta);
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-block-end: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--terracotta);
+    pointer-events: none;
+    &.aligned {
+      border-style: solid;
+      border-color: var(--sage);
+      color: var(--sage);
+      background: rgba(77, 124, 91, 0.12);
+    }
+  }
+
+  .firefly-lake-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    background: linear-gradient(180deg var(--in-oklab), #23384a, #2f5466);
+    border-radius: 16px;
+    padding: 1rem 0.85rem;
+    border: 2px solid #1b2c3b;
+  }
+
+  .buoy-tile {
+    background: rgba(250, 245, 235, 0.12);
+    border: 2px solid rgba(158, 194, 221, 0.35);
+    border-radius: 14px;
+    padding: 0.75rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    color: #faf5eb;
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      border-color: #f6c453;
+    }
+    &.aligned {
+      background: rgba(246, 196, 83, 0.25);
+      border-color: #f6c453;
+      box-shadow: 0 0 18px rgba(246, 196, 83, 0.38);
+    }
+    & .buoy-lantern {
+      font-size: 1.5rem;
+    }
+    & .buoy-arrow {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #f6c453;
+    }
+    & .buoy-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+  }
+
+  .harmony-celebration-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    text-align: center;
+    & h3 {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      font-size: 1.35rem;
+      color: var(--terracotta);
+    }
+  }
+
+  .harmony-hero-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    & .harmony-stars {
+      font-size: 1.4rem;
+      letter-spacing: 0.25em;
+    }
+  }
 }

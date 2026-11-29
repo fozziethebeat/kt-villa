@@ -41,6 +41,7 @@ class GameStore {
       currentRegion: 'station',
       vanParkedAndOpen: false,
       vanTier: 1,
+      harmonyAchieved: false,
       gridCols: 4,
       gridRows: 3,
       ownedModules: ['espresso_bar', 'ski_wax_bench', 'futon_bunk'],
@@ -146,6 +147,12 @@ class GameStore {
         reason: `🏔️ Steep mountain road! Upgrade to the Tier 2 4WD Overland Van in Van Studio to drive up to ${def.name}.`,
       };
     }
+    if (def.requiresTier3SolarVan && this.state.vanTier < 3) {
+      return {
+        ok: false,
+        reason: `☀️ Silent Firefly Sanctuary! Upgrade to the Tier 3 Silent Solar Coach in Van Studio so engine noise doesn't disturb ${def.name}.`,
+      };
+    }
     this.state.currentRegion = regionId;
     this.state.vanParkedAndOpen = false;
     this.addLog(`Drove your camper van to ${def.name} (${def.japaneseName}).`);
@@ -203,7 +210,17 @@ class GameStore {
         this.state.regions.hakuba47.unlocked = true;
         this.addLog(`🏂 New Sub-Region Unlocked: Hakuba 47 River Base!`);
       } else if (regionId === 'hakuba47') {
-        this.addLog(`🎉 Mid-Valley Restoration Complete! All 7 Phase 1–2 Hakuba regions are thriving!`);
+        this.state.regions.tsugaike.unlocked = true;
+        this.addLog(`🔔 New High-Alpine Region Unlocked: Tsugaike Kogen!`);
+      } else if (regionId === 'tsugaike') {
+        this.state.regions.oide.unlocked = true;
+        this.addLog(`🌉 New Heritage Region Unlocked: Oide Suspension Bridge & Jump Stadium!`);
+      } else if (regionId === 'oide') {
+        this.state.regions.aokiko.unlocked = true;
+        this.addLog(`☀️ Final Sanctuary Unlocked: Lake Aokiko! (Requires Tier 3 Silent Solar Coach!)`);
+      } else if (regionId === 'aokiko') {
+        this.state.harmonyAchieved = true;
+        this.addLog(`🏆 FOUR-SEASON HARMONY ACHIEVED! All 10 Hakuba Valley regions are thriving!`);
       }
       this.emit();
       return true;
@@ -287,20 +304,34 @@ class GameStore {
   }
 
   public upgradeVanChassis(): { ok: boolean; message: string } {
-    if (this.state.vanTier >= 2) {
-      return { ok: false, message: 'Already driving the Tier 2 Retro 4WD Delica/HiAce Overland Van!' };
+    if (this.state.vanTier >= 3) {
+      return { ok: false, message: 'Already driving the Tier 3 Silent Solar Overland Coach (6×4 Grid)!' };
     }
-    const cost = this.state.personality === 'tinkerer' ? 680 : 800;
-    if (this.state.yen < cost) {
-      return { ok: false, message: `Need ¥${cost} to upgrade to Tier 2 4WD Overland Van (6x3 Grid + Roof Tent).` };
+    if (this.state.vanTier === 1) {
+      const cost = this.state.personality === 'tinkerer' ? 680 : 800;
+      if (this.state.yen < cost) {
+        return { ok: false, message: `Need ¥${cost} to upgrade to Tier 2 4WD Overland Van (6×3 Grid + Roof Tent).` };
+      }
+      this.state.yen -= cost;
+      this.state.vanTier = 2;
+      this.state.gridCols = 6;
+      this.state.gridRows = 3;
+      this.addLog(`🚐 UPGRADED VAN CHASSIS to Tier 2 Retro 4WD Overland! Interior grid expanded to 6×3!`);
+      this.emit();
+      return { ok: true, message: 'Upgraded to Tier 2 Retro 4WD Overland Van (6×3)!' };
+    } else {
+      const cost = this.state.personality === 'tinkerer' ? 1190 : 1400;
+      if (this.state.yen < cost) {
+        return { ok: false, message: `Need ¥${cost} to upgrade to Tier 3 Silent Solar Overland Coach (6×4 Grid + Solar Deck).` };
+      }
+      this.state.yen -= cost;
+      this.state.vanTier = 3;
+      this.state.gridCols = 6;
+      this.state.gridRows = 4;
+      this.addLog(`☀️ UPGRADED VAN CHASSIS to Tier 3 Silent Solar Overland Coach! 6×4 Grid + Lake Aokiko zero-emission access unlocked!`);
+      this.emit();
+      return { ok: true, message: 'Upgraded to Tier 3 Silent Solar Overland Coach (6×4)!' };
     }
-    this.state.yen -= cost;
-    this.state.vanTier = 2;
-    this.state.gridCols = 6;
-    this.state.gridRows = 3;
-    this.addLog(`🚐 UPGRADED VAN CHASSIS to Tier 2 Retro 4WD Overland! Interior grid expanded to 6x3!`);
-    this.emit();
-    return { ok: true, message: 'Upgraded to Tier 2 Retro 4WD Overland Van!' };
   }
 
   public computeVanBuildSummary(): VanBuildSummary {
@@ -323,6 +354,10 @@ class GameStore {
 
     if (this.state.personality === 'barista') {
       activeBuffPills.push('☕ Barista +8% Zone');
+    }
+    if (this.state.vanTier === 3) {
+      perfectBonusMultiplier += 0.15;
+      activeBuffPills.push('☀️ Solar Coach (+15% Quiet Tips)');
     }
 
     for (const placed of this.state.placedModules) {
