@@ -5,3 +5,5 @@ scratch/
 # OS metadata
 .DS_Store
 *.tmp
+
+sample-sources/
