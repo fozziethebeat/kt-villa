@@ -1,0 +1,21 @@
+{
+  "name": "fozziethebeat-games",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4321",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4321",
+    "typecheck": "tsc --noEmit",
+    "snapshot": "node scripts/snapshot.mjs"
+  },
+  "dependencies": {
+    "@microsoft/focusgroup-polyfill": "^1.6.0",
+    "@oddbird/popover-polyfill": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^6.4.5"
+  }
+}

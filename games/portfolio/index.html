@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>fozziethebeat / games — Playable game snapshots</title>
+    <meta
+      name="description"
+      content="Playable portfolio snapshots of indie game experiments organized by game idea, build system, and version."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="header-inner" id="header-inner">
+        <a class="site-logo" href="#stage">
+          <span class="logo-domain">fozziethebeat</span>
+          <span class="logo-sep" aria-hidden="true">/</span>
+          <span class="logo-sub">games</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="#stage" aria-current="page">Playable stage</a></li>
+            <li><a href="#matrix">Version matrix</a></li>
+            <li><a href="#archive">Archive structure</a></li>
+            <li>
+              <a href="https://fozziethebeat.com/" target="_blank" rel="noopener noreferrer">
+                fozziethebeat.com
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <section class="workbench-section" id="stage" aria-labelledby="page-title">
+        <div class="masthead">
+          <h1 id="page-title">Playable game snapshots</h1>
+          <p class="masthead-lead">
+            Side projects archived by game idea, build system, and version so prototypes stay playable as work moves forward.
+          </p>
+        </div>
+
+        <div class="axis-bar" aria-label="Snapshot dimensions">
+          <div class="axis-group axis-game">
+            <span class="axis-label" id="label-game">Game idea</span>
+            <div
+              class="tablist"
+              id="game-tablist"
+              focusgroup="tablist nomemory"
+              aria-labelledby="label-game"
+            ></div>
+          </div>
+
+          <div class="axis-group axis-system">
+            <span class="axis-label" id="label-system">Build system</span>
+            <div
+              class="tablist"
+              id="system-tablist"
+              focusgroup="tablist nomemory"
+              aria-labelledby="label-system"
+            ></div>
+          </div>
+
+          <div class="axis-group axis-version">
+            <label class="axis-label" for="version-select">Version</label>
+            <div class="version-control">
+              <select id="version-select" class="version-select"></select>
+              <span class="version-date" id="version-date"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-layout">
+          <div class="stage-column">
+            <div class="stage-toolbar">
+              <div class="stage-coordinate" id="stage-coordinate"></div>
+              <div class="stage-actions">
+                <button type="button" class="util-btn" id="btn-reload" hidden>Reload</button>
+                <button type="button" class="util-btn" id="btn-fullscreen" hidden>Fullscreen</button>
+                <a class="util-link" id="link-standalone" href="#" target="_blank" rel="noopener noreferrer">
+                  Open standalone
+                </a>
+                <button type="button" class="util-btn" id="btn-notes">Build log</button>
+              </div>
+            </div>
+
+            <div class="stage-frame-wrap" id="stage-frame-wrap">
+              <div class="stage-poster" id="stage-poster">
+                <img
+                  id="poster-image"
+                  class="poster-image"
+                  src="/previews/cozy-hakuba-cc-v0.png"
+                  alt="Gameplay preview of Cozy Hakuba"
+                />
+                <div class="poster-scrim">
+                  <div class="poster-copy">
+                    <h2 class="poster-title" id="poster-title">Hakuba Wake-Up</h2>
+                    <p class="poster-meta" id="poster-meta"></p>
+                  </div>
+                  <button type="button" class="primary-btn" id="btn-launch">
+                    Play V0 snapshot
+                  </button>
+                </div>
+              </div>
+              <div class="stage-live" id="stage-live" hidden></div>
+            </div>
+          </div>
+
+          <aside class="brief-column" aria-labelledby="brief-heading">
+            <h2 id="brief-heading" class="brief-title"></h2>
+            <p class="brief-summary" id="brief-summary"></p>
+
+            <dl class="spec-list" id="spec-list"></dl>
+
+            <div class="brief-block">
+              <h3 class="sub-heading">Included in this snapshot</h3>
+              <ul class="highlights-list" id="highlights-list"></ul>
+            </div>
+
+            <div class="brief-block" id="extras-block" hidden>
+              <h3 class="sub-heading">Companion tools</h3>
+              <ul class="extras-list" id="extras-list"></ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="matrix-section" id="matrix" aria-labelledby="matrix-heading">
+        <div class="section-head">
+          <h2 id="matrix-heading">System and version matrix</h2>
+          <p class="section-intro" id="matrix-intro"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th scope="col">Build system</th>
+                <th scope="col">Versions</th>
+                <th scope="col">Engine</th>
+                <th scope="col">Art direction</th>
+                <th scope="col">Prototype scope</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="archive-section" id="archive" aria-labelledby="archive-heading">
+        <div class="section-head">
+          <h2 id="archive-heading">How snapshots are archived</h2>
+          <p class="section-intro">
+            Every playable build is copied into this site as a frozen static bundle so active game repositories can evolve or be cleaned up without losing earlier milestones.
+          </p>
+        </div>
+
+        <div class="dimensions-grid">
+          <article class="dimension-item">
+            <h3>Game idea</h3>
+            <p>
+              Each concept gets its own top-level catalog entry with a shared design brief. Cozy Hakuba is the first archived game, with room for future prototypes.
+            </p>
+          </article>
+          <article class="dimension-item">
+            <h3>Build system</h3>
+            <p>
+              Building the same game brief with different tools, such as Claude Code (cc) and Antigravity (agy), keeps architectural and creative differences easy to compare side by side.
+            </p>
+          </article>
+          <article class="dimension-item">
+            <h3>Independent versions</h3>
+            <p>
+              Every game and system track maintains its own version timeline from V0 onward, published at permanent paths like <code>/builds/cozy-hakuba/cc/v0/</code>.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>games.fozziethebeat.com</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Frozen static build archive</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://fozziethebeat.com/" target="_blank" rel="noopener noreferrer">fozziethebeat.com</a>
+      </div>
+    </footer>
+
+    <dialog id="notes-dialog" class="notes-dialog" closedby="any" aria-labelledby="notes-dialog-title">
+      <div class="dialog-header">
+        <div>
+          <h1 id="notes-dialog-title" class="dialog-title">Build log</h1>
+          <p class="dialog-subtitle" id="notes-dialog-subtitle"></p>
+        </div>
+        <form method="dialog" class="dialog-close-form">
+          <button type="submit" value="close" class="util-btn" autofocus>Close</button>
+        </form>
+      </div>
+      <div class="dialog-body" id="notes-dialog-body">
+        <p>Loading build log...</p>
+      </div>
+      <div class="dialog-footer">
+        <a id="notes-raw-link" class="util-link" href="#" target="_blank" rel="noopener noreferrer">
+          Open raw markdown
+        </a>
+      </div>
+    </dialog>
+  </body>
+</html>
