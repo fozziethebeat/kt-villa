@@ -212,7 +212,7 @@ export async function uploadBatchPhoto(batchId: string, formData: FormData) {
 
         await prisma.batch.update({
             where: { id: batchId },
-            data: { photoUrl },
+            data: { photoUrl, photoSkipped: false },
         })
 
         revalidatePath("/")
@@ -247,6 +247,51 @@ export async function removeBatchPhoto(batchId: string) {
     } catch (error) {
         console.error("Failed to remove batch photo:", error)
         return { error: "Failed to remove photo." }
+    }
+}
+
+export async function setBatchPhotoSkipped(batchId: string, skipped: boolean) {
+    const isAdmin = await hasRole(["admin"])
+    if (!isAdmin) {
+        return { error: "Admin access required." }
+    }
+    if (!batchId) {
+        return { error: "Batch ID is required." }
+    }
+
+    try {
+        await prisma.batch.update({
+            where: { id: batchId },
+            data: { photoSkipped: skipped },
+        })
+
+        revalidatePath("/admin/batches")
+        revalidatePath(`/admin/batches/${batchId}`)
+        return { success: true }
+    } catch (error) {
+        console.error("Failed to update batch photo skipped state:", error)
+        return { error: "Failed to update action item." }
+    }
+}
+
+export async function setHeroPhotoReminderSkipped(skipped: boolean) {
+    const isAdmin = await hasRole(["admin"])
+    if (!isAdmin) {
+        return { error: "Admin access required." }
+    }
+
+    try {
+        await prisma.studioSetting.upsert({
+            where: { key: "hero_photo_reminder_skipped" },
+            update: { value: skipped ? "true" : "false" },
+            create: { key: "hero_photo_reminder_skipped", value: skipped ? "true" : "false" },
+        })
+
+        revalidatePath("/admin/batches")
+        return { success: true }
+    } catch (error) {
+        console.error("Failed to update hero photo reminder state:", error)
+        return { error: "Failed to update action item." }
     }
 }
 

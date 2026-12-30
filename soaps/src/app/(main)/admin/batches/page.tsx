@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { Button } from '@/components/ui/button'
-import { Plus, Beaker, Droplets, Calendar, Hash, Inbox, Camera, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { Plus, Beaker, Droplets, Calendar, Hash, Inbox, Camera } from 'lucide-react'
 import { CopyableCode } from '@/components/CopyableCode'
 import { Badge } from '@/components/ui/badge'
 import { Header } from '@/components/Header'
 import { RequestActions } from './RequestActions'
+import { PhotographyChecklist } from './PhotographyChecklist'
 import { formatDate } from '@/lib/utils'
 
 const links = [
@@ -22,7 +23,7 @@ const STATUS_STYLES: Record<string, { label: string; variant: "default" | "secon
 }
 
 export default async function BatchesPage() {
-    const [batches, pendingRequests] = await Promise.all([
+    const [batches, pendingRequests, heroSetting] = await Promise.all([
         prisma.batch.findMany({
             orderBy: { createdAt: 'desc' },
             include: {
@@ -38,104 +39,31 @@ export default async function BatchesPage() {
             },
             orderBy: { createdAt: 'desc' },
         }),
+        prisma.studioSetting.findUnique({
+            where: { key: 'hero_photo_reminder_skipped' },
+        }),
     ])
 
-    const readyMissingPhoto = batches.filter(
-        (b) => b.status === 'READY' && !b.photoUrl
-    )
-    const curingMissingPhoto = batches.filter(
-        (b) => (b.status === 'CURING' || b.status === 'STARTED') && !b.photoUrl
-    )
+    const batchPhotoTasks = batches
+        .filter((b) => (b.status === 'READY' || b.status === 'CURING' || b.status === 'STARTED') && !b.photoUrl)
+        .map((b) => ({
+            id: b.id,
+            name: b.name,
+            status: b.status,
+            hasAiLabel: Boolean(b.imageUrl),
+            photoSkipped: b.photoSkipped,
+        }))
 
     return (
         <>
             <Header links={links} target="Batches" />
             <div className="container mx-auto py-10 px-4 md:px-8 space-y-10">
 
-                {/* Studio Photography Action Items */}
-                <section className="border border-border bg-card p-6 space-y-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <Camera className="h-5 w-5 text-mineral-moss" />
-                            <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                                Photography action items
-                            </h2>
-                        </div>
-                        <span className="text-xs text-muted-foreground tabular-nums">
-                            {readyMissingPhoto.length} ready {readyMissingPhoto.length === 1 ? 'batch' : 'batches'} waiting for a real photo
-                        </span>
-                    </div>
-
-                    <div className="divide-y divide-border border-t border-border text-sm">
-                        {/* Standing reminder for landing page hero placeholder */}
-                        <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                                <p className="font-medium text-foreground">
-                                    Replace landing page hero placeholder with real soap photography
-                                </p>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                    Currently using AI studio placeholders at <code className="text-foreground">public/images/hero-mineral.jpg</code> and <code className="text-foreground">public/images/soap-placeholder.jpg</code>.
-                                </p>
-                            </div>
-                            <Link
-                                href="/"
-                                className="text-xs font-medium text-mineral-moss hover:underline underline-offset-4 shrink-0 inline-flex items-center gap-1"
-                            >
-                                Preview landing page <ArrowRight className="h-3.5 w-3.5" />
-                            </Link>
-                        </div>
-
-                        {/* Ready batches missing a real soap photo */}
-                        {readyMissingPhoto.map((batch) => (
-                            <div
-                                key={batch.id}
-                                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                            >
-                                <div>
-                                    <p className="font-medium text-foreground">
-                                        Upload real soap photo for {batch.name}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
-                                        Ready batch · Currently showing {batch.imageUrl ? 'AI label artwork' : 'placeholder'} on the landing page
-                                    </p>
-                                </div>
-                                <Link
-                                    href={`/admin/batches/${batch.id}#soap-photo`}
-                                    className="text-xs font-medium text-foreground underline underline-offset-4 decoration-border hover:text-mineral-moss hover:decoration-mineral-moss shrink-0 inline-flex items-center gap-1"
-                                >
-                                    Upload photo <ArrowRight className="h-3.5 w-3.5" />
-                                </Link>
-                            </div>
-                        ))}
-
-                        {/* Curing batches reminder (grouped compactly) */}
-                        {curingMissingPhoto.length > 0 && (
-                            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <div>
-                                    <p className="font-medium text-foreground">
-                                        Upcoming curing batches to photograph once cut &amp; cured ({curingMissingPhoto.length})
-                                    </p>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        {curingMissingPhoto.map((b) => b.name).join(', ')}
-                                    </p>
-                                </div>
-                                <Link
-                                    href={`/admin/batches/${curingMissingPhoto[0].id}#soap-photo`}
-                                    className="text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 inline-flex items-center gap-1"
-                                >
-                                    Open first <ArrowRight className="h-3.5 w-3.5" />
-                                </Link>
-                            </div>
-                        )}
-
-                        {readyMissingPhoto.length === 0 && curingMissingPhoto.length === 0 && (
-                            <div className="py-3.5 flex items-center gap-2 text-mineral-moss">
-                                <CheckCircle2 className="h-4 w-4" />
-                                <span className="text-xs font-medium">All active batches have real soap photos uploaded.</span>
-                            </div>
-                        )}
-                    </div>
-                </section>
+                {/* Studio Photography Action Items (all optional & skippable) */}
+                <PhotographyChecklist
+                    heroReminderSkipped={heroSetting?.value === 'true'}
+                    batchTasks={batchPhotoTasks}
+                />
 
                 {/* Pending Requests Section */}
                 {pendingRequests.length > 0 && (
@@ -217,7 +145,10 @@ export default async function BatchesPage() {
                             {batches.map((batch) => {
                                 const statusStyle = STATUS_STYLES[batch.status] || STATUS_STYLES.STARTED
                                 const previewImg = batch.photoUrl || batch.imageUrl
-                                const needsPhoto = (batch.status === 'READY' || batch.status === 'CURING') && !batch.photoUrl
+                                const needsPhoto =
+                                    (batch.status === 'READY' || batch.status === 'CURING') &&
+                                    !batch.photoUrl &&
+                                    !batch.photoSkipped
                                 return (
                                     <Link
                                         key={batch.id}
@@ -268,7 +199,13 @@ export default async function BatchesPage() {
                                                 <div className="flex items-center gap-2 text-xs pt-1">
                                                     <Camera className="h-3.5 w-3.5" />
                                                     <span className={needsPhoto ? 'text-mineral-moss font-medium' : 'text-muted-foreground'}>
-                                                        {batch.photoUrl ? 'Real soap photo uploaded' : needsPhoto ? 'Needs real soap photo' : 'No soap photo yet'}
+                                                        {batch.photoUrl
+                                                            ? 'Real soap photo uploaded'
+                                                            : batch.photoSkipped
+                                                                ? 'Photo skipped'
+                                                                : needsPhoto
+                                                                    ? 'Needs real soap photo'
+                                                                    : 'No soap photo yet'}
                                                     </span>
                                                 </div>
                                             </div>

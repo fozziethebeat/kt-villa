@@ -229,6 +229,7 @@ model Batch {
   numBars   Int?
   imageUrl  String?
   photoUrl  String?
+  photoSkipped Boolean @default(false)
   notes     String?
   status    BatchStatus @default(STARTED)
   scale     Float       @default(1.0)
@@ -287,4 +288,10 @@ enum RequestStatus {
   PLANNED
   FULFILLED
   REJECTED
+}
+
+model StudioSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
