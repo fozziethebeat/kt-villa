@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<string, { label: string; variant: "default" | "secon
 }
 
 export default async function BatchesPage() {
-    const [batches, pendingRequests, heroSetting] = await Promise.all([
+    const [batches, pendingRequests] = await Promise.all([
         prisma.batch.findMany({
             orderBy: { createdAt: 'desc' },
             include: {
@@ -38,9 +38,6 @@ export default async function BatchesPage() {
                 styleRecipe: true,
             },
             orderBy: { createdAt: 'desc' },
-        }),
-        prisma.studioSetting.findUnique({
-            where: { key: 'hero_photo_reminder_skipped' },
         }),
     ])
 
@@ -60,10 +57,7 @@ export default async function BatchesPage() {
             <div className="container mx-auto py-10 px-4 md:px-8 space-y-10">
 
                 {/* Studio Photography Action Items (all optional & skippable) */}
-                <PhotographyChecklist
-                    heroReminderSkipped={heroSetting?.value === 'true'}
-                    batchTasks={batchPhotoTasks}
-                />
+                <PhotographyChecklist batchTasks={batchPhotoTasks} />
 
                 {/* Pending Requests Section */}
                 {pendingRequests.length > 0 && (

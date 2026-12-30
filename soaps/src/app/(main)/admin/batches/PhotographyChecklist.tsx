@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { Camera, ArrowRight, CheckCircle2, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react'
-import { setBatchPhotoSkipped, setHeroPhotoReminderSkipped } from '@/app/actions/batch'
+import { setBatchPhotoSkipped } from '@/app/actions/batch'
 
 export interface BatchPhotoTask {
   id: string
@@ -14,15 +14,12 @@ export interface BatchPhotoTask {
 }
 
 interface PhotographyChecklistProps {
-  heroReminderSkipped: boolean
   batchTasks: BatchPhotoTask[]
 }
 
 export function PhotographyChecklist({
-  heroReminderSkipped: initialHeroSkipped,
   batchTasks: initialBatchTasks,
 }: PhotographyChecklistProps) {
-  const [heroSkipped, setHeroSkipped] = useState(initialHeroSkipped)
   const [tasks, setTasks] = useState<BatchPhotoTask[]>(initialBatchTasks)
   const [showSkipped, setShowSkipped] = useState(false)
   const [pendingKey, setPendingKey] = useState<string | null>(null)
@@ -34,20 +31,8 @@ export function PhotographyChecklist({
   )
   const skippedBatches = tasks.filter((t) => t.photoSkipped)
 
-  const activeCount = (heroSkipped ? 0 : 1) + activeReady.length + activeCuring.length
-  const skippedCount = (heroSkipped ? 1 : 0) + skippedBatches.length
-
-  const toggleHero = (skipped: boolean) => {
-    setPendingKey('hero')
-    setHeroSkipped(skipped)
-    startTransition(async () => {
-      const res = await setHeroPhotoReminderSkipped(skipped)
-      if (!res.success) {
-        setHeroSkipped(!skipped)
-      }
-      setPendingKey(null)
-    })
-  }
+  const activeCount = activeReady.length + activeCuring.length
+  const skippedCount = skippedBatches.length
 
   const toggleBatch = (batchId: string, skipped: boolean) => {
     setPendingKey(batchId)
@@ -82,38 +67,6 @@ export function PhotographyChecklist({
       </div>
 
       <div className="divide-y divide-border border-t border-border text-sm">
-        {/* Hero placeholder reminder */}
-        {!heroSkipped && (
-          <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="font-medium text-foreground">
-                Replace landing page hero placeholder with real soap photography
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Currently using AI studio placeholders at{' '}
-                <code className="text-foreground">public/images/hero-mineral.jpg</code> and{' '}
-                <code className="text-foreground">public/images/soap-placeholder.jpg</code>.
-              </p>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <Link
-                href="/"
-                className="text-xs font-medium text-mineral-moss hover:underline underline-offset-4 inline-flex items-center gap-1"
-              >
-                Preview landing page <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => toggleHero(true)}
-                disabled={pendingKey === 'hero'}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                Skip
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Active ready batches */}
         {activeReady.map((batch) => (
           <div
@@ -186,7 +139,7 @@ export function PhotographyChecklist({
           <div className="py-3.5 flex items-center gap-2 text-mineral-moss">
             <CheckCircle2 className="h-4 w-4" />
             <span className="text-xs font-medium">
-              No open photography action items right now.
+              All photography action items are complete or skipped.
             </span>
           </div>
         )}
@@ -210,20 +163,6 @@ export function PhotographyChecklist({
 
           {showSkipped && (
             <div className="mt-3 divide-y divide-border border-t border-border text-xs">
-              {heroSkipped && (
-                <div className="py-2.5 flex items-center justify-between gap-4 text-muted-foreground">
-                  <span>Replace landing page hero placeholder</span>
-                  <button
-                    type="button"
-                    onClick={() => toggleHero(false)}
-                    disabled={pendingKey === 'hero'}
-                    className="inline-flex items-center gap-1 text-foreground hover:text-mineral-moss transition-colors disabled:opacity-50 cursor-pointer shrink-0"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Restore
-                  </button>
-                </div>
-              )}
               {skippedBatches.map((batch) => (
                 <div
                   key={batch.id}

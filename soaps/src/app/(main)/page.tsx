@@ -65,13 +65,13 @@ export default async function Home() {
       <section className="relative min-h-[88svh] lg:min-h-[94svh] w-full flex items-end overflow-hidden bg-secondary">
         <img
           src="/images/hero-mineral.jpg"
-          alt="Hand-cut charcoal and sea-clay cold-process soap bars on wet pale travertine"
-          className="absolute inset-0 h-full w-full object-cover object-[78%_28%] md:object-center"
+          alt="Six hand-cut cold-process botanical soap bars lined up on natural oak"
+          className="absolute inset-0 h-full w-full object-cover object-[56%_45%] md:object-[60%_center]"
         />
         {/* Subtle directional limestone wash for crisp headline contrast across mobile and desktop */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#F3F3F1]/92 via-[#F3F3F1]/55 to-[#F3F3F1]/15 md:bg-gradient-to-r md:from-[#F3F3F1]/75 md:via-[#F3F3F1]/25 md:to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-[#F3F3F1]/92 via-[#F3F3F1]/48 to-transparent md:bg-gradient-to-r md:from-[#F3F3F1]/82 md:via-[#F3F3F1]/32 md:to-transparent"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-[1360px] px-6 md:px-12 pb-16 pt-32 md:pb-24">
