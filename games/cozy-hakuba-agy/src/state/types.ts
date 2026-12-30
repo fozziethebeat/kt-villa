@@ -53,6 +53,7 @@ export interface VanBuildSummary {
   activeStations: ActiveStationOrder[];
   idleModuleNames: string[];
   expectedCustomers: number;
+  shiftDurationSec: number;     // 45s base + Vinyl Lounge bonus
   sweetSpotWidth: number;       // e.g. 26 (%)
   fillSpeedMultiplier: number;  // e.g. 0.85 (lower = easier!)
   perfectBonusMultiplier: number; // e.g. 1.4 or 1.65 with Mochi
@@ -120,6 +121,15 @@ export interface RegionDef {
   greenPivotTitle: string;
   greenPivotCost: number;
   greenPivotDesc: string;
+  // Vertical Slice 2.0: 3-Beat Steward Arc & Local Ingredient Loop
+  portraitUrl?: string;
+  localIngredientName?: string;
+  localIngredientIcon?: string;
+  localIngredientBonusYen?: number;
+  stewardCravingName?: string;
+  stewardCravingIcon?: string;
+  rushRevenueGoal?: number;
+  beatDialogues?: [string, string, string, string]; // Beat 1 (Guarded), Beat 2 (Opening Up), Beat 3 (Ready for Rush), Awake (Celebration)
   zones: InteractiveZone[];
 }
 
@@ -127,10 +137,13 @@ export interface RegionProgress {
   unlocked: boolean;
   fetchCollected: number;
   puzzleSolved: boolean;
-  stewardHelped: boolean; // Wakes up the region (0 -> 100% color wake!)
-  greenPivotBuilt: boolean; // Keeps region thriving in Green Season!
-  vitalityWinter: number; // 0 - 100
-  vitalityGreen: number; // 0 - 100
+  stewardCravingServed: boolean; // Beat 1: Served Steward's signature craving at Van Counter!
+  bestShiftRevenue: number;      // Beat 3: Best single Pop-Up Shift revenue in this region
+  rushGoalMet: boolean;          // Beat 3: Met the neighborhood Pop-Up Rush revenue goal!
+  stewardHelped: boolean;        // Wakes up the region (0 -> 100% full painted color!)
+  greenPivotBuilt: boolean;      // Keeps region thriving in Green Season!
+  vitalityWinter: number;        // 0 - 100
+  vitalityGreen: number;         // 0 - 100
 }
 
 export interface GameState {
@@ -142,6 +155,8 @@ export interface GameState {
   dayInCycle: number; // 1..6 (Day 6 is Shoulder Transition Prep Day)
   season: Season;
   isPrepDay: boolean;
+  shiftCompletedToday: boolean;
+  forageResetVersion: number;
   yen: number;
   stamina: number;
   maxStamina: number;

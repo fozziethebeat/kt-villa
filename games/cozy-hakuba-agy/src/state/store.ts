@@ -10,6 +10,9 @@ function createInitialRegions(): Record<RegionId, RegionProgress> {
       unlocked: r.defaultUnlocked,
       fetchCollected: 0,
       puzzleSolved: false,
+      stewardCravingServed: false,
+      bestShiftRevenue: 0,
+      rushGoalMet: !r.rushRevenueGoal,
       stewardHelped: false,
       greenPivotBuilt: false,
       vitalityWinter: r.defaultUnlocked ? 35 : 0,
@@ -33,7 +36,9 @@ class GameStore {
       dayInCycle: 1,
       season: 'winter',
       isPrepDay: false,
-      yen: 520,
+      shiftCompletedToday: false,
+      forageResetVersion: 0,
+      yen: 320,
       stamina: 100,
       maxStamina: 125,
       cozyRating: 34,
@@ -54,6 +59,9 @@ class GameStore {
         'Cedar Branch': 0,
         'Birch Bark': 0,
         'Route Plaque': 0,
+        'Hakuba Spring Water': 2,
+        'Shinshu Apple': 0,
+        'Onsen Yuzu Herb': 0,
       },
       regions: createInitialRegions(),
       customersServedTotal: 0,
@@ -160,7 +168,11 @@ class GameStore {
     return { ok: true };
   }
 
-  public collectForageItem(regionId: RegionId, itemName: string): number {
+  public collectForageItem(regionId: RegionId, itemName: string): { ok: boolean; amount: number; localIngredient?: string; reason?: string } {
+    if (this.state.stamina < 15) {
+      return { ok: false, amount: 0, reason: '☕ Out of energy! Sleep in your camper van to restore stamina & regrow Hakuba ingredients.' };
+    }
+    this.state.stamina = Math.max(0, this.state.stamina - 15);
     const prog = this.state.regions[regionId];
     const def = REGION_MAP[regionId];
     const amount = this.state.personality === 'photographer' ? 2 : 1;
@@ -168,17 +180,42 @@ class GameStore {
     if (itemName === def.fetchItemName) {
       prog.fetchCollected = Math.min(def.fetchItemRequired, prog.fetchCollected + amount);
     }
-    this.addLog(`Foraged +${amount} ${itemName} in ${def.name} (${prog.fetchCollected}/${def.fetchItemRequired}).`);
+    // Also harvest the region's signature local Hakuba ingredient for the Van Counter!
+    if (def.localIngredientName) {
+      this.state.inventory[def.localIngredientName] = (this.state.inventory[def.localIngredientName] || 0) + amount;
+    }
+    this.addLog(
+      `Foraged +${amount} ${itemName}${def.localIngredientName ? ` & +${amount} ${def.localIngredientName}` : ''} in ${def.name}.`
+    );
     this.emit();
-    return amount;
+    return { ok: true, amount, localIngredient: def.localIngredientName };
+  }
+
+  public consumeIngredient(name: string): boolean {
+    if ((this.state.inventory[name] || 0) <= 0) return false;
+    this.state.inventory[name] -= 1;
+    this.emit();
+    return true;
+  }
+
+  public markStewardCravingServed(regionId: RegionId): void {
+    const prog = this.state.regions[regionId];
+    if (!prog.stewardCravingServed) {
+      prog.stewardCravingServed = true;
+      const def = REGION_MAP[regionId];
+      this.state.reputation += 15;
+      this.addLog(`💛 Served ${def.stewardName}’s craving (${def.stewardCravingName})! They’re warming up to you!`);
+      this.checkStewardWakeUp(regionId);
+      this.emit();
+    }
   }
 
   public completeRegionPuzzle(regionId: RegionId): void {
     const prog = this.state.regions[regionId];
     const def = REGION_MAP[regionId];
     prog.puzzleSolved = true;
-    this.state.yen += 150;
-    this.addLog(`Solved ${def.puzzleTitle}! Earned ¥150 restoration bonus.`);
+    this.state.yen += 120;
+    this.addLog(`Solved ${def.puzzleTitle}! Earned ¥120 restoration bonus.`);
     this.checkStewardWakeUp(regionId);
     this.emit();
   }
@@ -186,13 +223,18 @@ class GameStore {
   public checkStewardWakeUp(regionId: RegionId): boolean {
     const prog = this.state.regions[regionId];
     const def = REGION_MAP[regionId];
-    if (!prog.stewardHelped && prog.fetchCollected >= def.fetchItemRequired && prog.puzzleSolved) {
-      prog.stewardHelped = true;
-      this.state.reputation += 25;
-      this.state.yen += 300;
-      this.addLog(`✨ ${def.name} WOKE UP IN FULL COLOR! ${def.stewardName} lit the Regional Hearth (+¥300)!`);
+    const has3BeatArc = Boolean(def.rushRevenueGoal);
+    const beat1Done = !has3BeatArc || prog.stewardCravingServed;
+    const beat2Done = prog.fetchCollected >= def.fetchItemRequired && prog.puzzleSolved;
+    const beat3Done = !has3BeatArc || prog.rushGoalMet;
 
-      // Unlock next connected region(s) across Phase 1 & Phase 2
+    if (!prog.stewardHelped && beat1Done && beat2Done && beat3Done) {
+      prog.stewardHelped = true;
+      this.state.reputation += 35;
+      this.state.yen += 240;
+      this.addLog(`✨ ${def.name} WOKE UP IN FULL COLOR! ${def.stewardName} lit the Regional Hearth (+¥240)!`);
+
+      // Unlock next connected region(s)
       if (regionId === 'station') {
         this.state.regions.snowpeak.unlocked = true;
         this.addLog(`🛣️ New Sub-Region Unlocked: Snow Peak Land Station!`);
@@ -205,27 +247,31 @@ class GameStore {
       } else if (regionId === 'echoland') {
         this.state.regions.iwatake.unlocked = true;
         this.state.regions.goryu.unlocked = true;
-        this.addLog(`⛰️ Mountain Resorts Unlocked: Hakuba Iwatake & Hakuba Goryu! (Tier 2 4WD Van required to climb!)`);
       } else if (regionId === 'goryu') {
         this.state.regions.hakuba47.unlocked = true;
-        this.addLog(`🏂 New Sub-Region Unlocked: Hakuba 47 River Base!`);
       } else if (regionId === 'hakuba47') {
         this.state.regions.tsugaike.unlocked = true;
-        this.addLog(`🔔 New High-Alpine Region Unlocked: Tsugaike Kogen!`);
       } else if (regionId === 'tsugaike') {
         this.state.regions.oide.unlocked = true;
-        this.addLog(`🌉 New Heritage Region Unlocked: Oide Suspension Bridge & Jump Stadium!`);
       } else if (regionId === 'oide') {
         this.state.regions.aokiko.unlocked = true;
-        this.addLog(`☀️ Final Sanctuary Unlocked: Lake Aokiko! (Requires Tier 3 Silent Solar Coach!)`);
-      } else if (regionId === 'aokiko') {
-        this.state.harmonyAchieved = true;
-        this.addLog(`🏆 FOUR-SEASON HARMONY ACHIEVED! All 10 Hakuba Valley regions are thriving!`);
       }
+      this.checkFourSeasonHarmony();
       this.emit();
       return true;
     }
     return false;
+  }
+
+  private checkFourSeasonHarmony(): void {
+    const coreIds: RegionId[] = ['station', 'snowpeak', 'happo'];
+    const coreComplete = coreIds.every(
+      (id) => this.state.regions[id].stewardHelped && this.state.regions[id].greenPivotBuilt
+    );
+    if (coreComplete && !this.state.harmonyAchieved) {
+      this.state.harmonyAchieved = true;
+      this.addLog(`🏆 FOUR-SEASON HARMONY! Hakuba Station, Snow Peak & Happo-One are thriving year-round!`);
+    }
   }
 
   public buildGreenPivot(regionId: RegionId): { ok: boolean; message: string } {
@@ -245,6 +291,7 @@ class GameStore {
     prog.greenPivotBuilt = true;
     this.state.reputation += 30;
     this.addLog(`🌱 Built Green Season Pivot: ${def.greenPivotTitle} in ${def.name}! Summer tourist vitality surged to ${def.greenTrafficPivoted}%!`);
+    this.checkFourSeasonHarmony();
     this.emit();
     return { ok: true, message: `Built ${def.greenPivotTitle}!` };
   }
@@ -308,7 +355,7 @@ class GameStore {
       return { ok: false, message: 'Already driving the Tier 3 Silent Solar Overland Coach (6×4 Grid)!' };
     }
     if (this.state.vanTier === 1) {
-      const cost = this.state.personality === 'tinkerer' ? 680 : 800;
+      const cost = this.state.personality === 'tinkerer' ? 1275 : 1500;
       if (this.state.yen < cost) {
         return { ok: false, message: `Need ¥${cost} to upgrade to Tier 2 4WD Overland Van (6×3 Grid + Roof Tent).` };
       }
@@ -320,7 +367,7 @@ class GameStore {
       this.emit();
       return { ok: true, message: 'Upgraded to Tier 2 Retro 4WD Overland Van (6×3)!' };
     } else {
-      const cost = this.state.personality === 'tinkerer' ? 1190 : 1400;
+      const cost = this.state.personality === 'tinkerer' ? 2210 : 2600;
       if (this.state.yen < cost) {
         return { ok: false, message: `Need ¥${cost} to upgrade to Tier 3 Silent Solar Overland Coach (6×4 Grid + Solar Deck).` };
       }
@@ -428,19 +475,22 @@ class GameStore {
 
     // Synergy Combos
     if (installedIds.has('espresso_bar') && installedIds.has('oyaki_steamer')) {
-      passivePerGuest += 100;
-      activeBuffPills.push('☕+🥟 Morning Combo (+¥100/guest)');
+      passivePerGuest += 45;
+      activeBuffPills.push('☕+🥟 Morning Combo (+¥45/guest)');
     }
     if (installedIds.has('espresso_bar') && installedIds.has('croissant_case')) {
-      passivePerGuest += 90;
-      activeBuffPills.push('☕+🥐 Summit Bakery Combo (+¥90/guest)');
+      passivePerGuest += 45;
+      activeBuffPills.push('☕+🥐 Summit Bakery Combo (+¥45/guest)');
     }
+
+    const shiftDurationSec =
+      40 + (installedIds.has('futon_bunk') ? 5 : 0) + (installedIds.has('vinyl_lounge') ? 10 : 0);
 
     fillSpeedMultiplier = Math.max(0.55, Number(fillSpeedMultiplier.toFixed(2)));
     sweetSpotWidth = Math.min(48, sweetSpotWidth);
 
-    const baseGuests = Math.max(1, Math.round(vitality / 35));
-    const expectedCustomers = activeStations.length === 0 ? 0 : Math.min(6, Math.max(2, baseGuests + guestBonus));
+    const baseGuests = Math.max(2, Math.round(vitality / 32));
+    const expectedCustomers = activeStations.length === 0 ? 0 : Math.min(7, Math.max(2, baseGuests + guestBonus));
 
     const avgOrderPay =
       activeStations.length > 0
@@ -449,7 +499,9 @@ class GameStore {
     const estimatedTotalYen = expectedCustomers * (avgOrderPay + passivePerGuest);
 
     let warning: string | null = null;
-    if (activeStations.length === 0) {
+    if (this.state.shiftCompletedToday) {
+      warning = '🌙 Today’s Pop-Up Shift is complete! Rest in your van (Next Day) to refresh stamina, regrow ingredients & open tomorrow.';
+    } else if (activeStations.length === 0) {
       warning = '⚠️ Install at least 1 Cafe, Gear, or Craft station inside your van to open the Service Window!';
     } else if (this.state.season === 'green' && !regProg.greenPivotBuilt) {
       warning = `⚠️ Green Season Slump in ${regDef.name} (Vitality ${vitality}%). Build "${regDef.greenPivotTitle}" for more summer guests!`;
@@ -463,6 +515,7 @@ class GameStore {
       activeStations,
       idleModuleNames,
       expectedCustomers,
+      shiftDurationSec,
       sweetSpotWidth,
       fillSpeedMultiplier,
       perfectBonusMultiplier,
@@ -475,30 +528,51 @@ class GameStore {
     };
   }
 
-  public recordServiceMiniGameResult(earnedYenOverride: number, customersServedOverride?: number): {
+  public recordServiceMiniGameResult(
+    earnedYenOverride: number,
+    customersServedOverride?: number,
+    servedStewardCraving = false
+  ): {
     earnedYen: number;
     customersServed: number;
+    wokeRegion: boolean;
   } {
     const summary = this.computeVanBuildSummary();
     const served = customersServedOverride ?? summary.expectedCustomers;
     const earnedYen = Math.max(0, Math.round(earnedYenOverride));
+    const regId = this.state.currentRegion;
+    const regDef = REGION_MAP[regId];
+    const regProg = this.state.regions[regId];
+
     this.state.yen += earnedYen;
+    this.state.shiftCompletedToday = true;
     this.state.customersServedToday += served;
     this.state.customersServedTotal += served;
-    this.state.stamina = Math.max(0, this.state.stamina - 20);
+    this.state.stamina = Math.max(0, this.state.stamina - 25);
     this.state.reputation += Math.round(served * (this.state.personality === 'curator' ? 2 : 1));
 
-    this.addLog(
-      `🚐 Served ${served} happy visitors in ${REGION_MAP[this.state.currentRegion].name} (+¥${earnedYen})!`
-    );
+    if (servedStewardCraving) {
+      regProg.stewardCravingServed = true;
+    }
+    if (earnedYen > regProg.bestShiftRevenue) {
+      regProg.bestShiftRevenue = earnedYen;
+    }
+    if (regDef.rushRevenueGoal && earnedYen >= regDef.rushRevenueGoal) {
+      regProg.rushGoalMet = true;
+    }
+
+    this.addLog(`🚐 Served ${served} happy visitors in ${regDef.name} (+¥${earnedYen})!`);
+    const wokeRegion = this.checkStewardWakeUp(regId);
     this.emit();
-    return { earnedYen, customersServed: served };
+    return { earnedYen, customersServed: served, wokeRegion };
   }
 
   public advanceDay(): { seasonChanged: boolean; newSeason: Season; isPrepDay: boolean } {
     this.state.day += 1;
     this.state.dayInCycle += 1;
     this.state.customersServedToday = 0;
+    this.state.shiftCompletedToday = false;
+    this.state.forageResetVersion += 1;
     this.state.stamina = this.state.maxStamina;
 
     let seasonChanged = false;

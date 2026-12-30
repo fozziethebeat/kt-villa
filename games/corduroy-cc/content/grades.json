@@ -1,0 +1,179 @@
+{
+  "practice": {
+    "label": "Practice",
+    "names": [
+      "Practice Patch"
+    ],
+    "rig": "starter",
+    "width": 24,
+    "length": 110,
+    "wander": 0,
+    "widthVar": 0,
+    "pitch": 0.15,
+    "steep": 0,
+    "steepBands": 0,
+    "steepLength": 0,
+    "moguls": 0.34,
+    "bareSpots": 0,
+    "pylons": 0,
+    "trees": 0,
+    "crowds": 0,
+    "crowdPool": [
+      "beginners",
+      "beginners",
+      "influencers",
+      "parkKids"
+    ],
+    "mainRun": 0,
+    "stars": [
+      35,
+      50,
+      65,
+      78,
+      88
+    ]
+  },
+  "green": {
+    "label": "Green",
+    "names": [
+      "Nursery Slope",
+      "Bunny Bowl",
+      "Mochi Meadow"
+    ],
+    "rig": "starter",
+    "width": 40,
+    "length": 160,
+    "wander": 3,
+    "widthVar": 2,
+    "pitch": 0.15,
+    "steep": 0,
+    "steepBands": 0,
+    "steepLength": 0,
+    "moguls": 0.42,
+    "bareSpots": 2,
+    "pylons": 2,
+    "trees": 1,
+    "crowds": 1,
+    "crowdPool": [
+      "beginners",
+      "beginners",
+      "influencers",
+      "parkKids"
+    ],
+    "mainRun": 0,
+    "stars": [
+      35,
+      50,
+      65,
+      78,
+      88
+    ]
+  },
+  "blue": {
+    "label": "Blue",
+    "names": [
+      "Tanuki Run",
+      "Birch Alley",
+      "Long Lunch"
+    ],
+    "rig": "borrowedMid",
+    "width": 60,
+    "length": 180,
+    "wander": 6,
+    "widthVar": 4,
+    "pitch": 0.2,
+    "steep": 0.36,
+    "steepBands": 1,
+    "steepLength": 32,
+    "moguls": 0.48,
+    "bareSpots": 3,
+    "pylons": 3,
+    "trees": 2,
+    "crowds": 2,
+    "crowdPool": [
+      "beginners",
+      "experts",
+      "parkKids",
+      "apres",
+      "influencers"
+    ],
+    "mainRun": 0.42,
+    "stars": [
+      30,
+      42,
+      54,
+      66,
+      78
+    ]
+  },
+  "black": {
+    "label": "Black",
+    "names": [
+      "The Widow's Tooth",
+      "Oni Face",
+      "Regret"
+    ],
+    "rig": "borrowedBig",
+    "width": 70,
+    "length": 240,
+    "wander": 8,
+    "widthVar": 5,
+    "pitch": 0.25,
+    "steep": 0.48,
+    "steepBands": 2,
+    "steepLength": 36,
+    "moguls": 0.5,
+    "bareSpots": 4,
+    "pylons": 3,
+    "trees": 3,
+    "crowds": 3,
+    "crowdPool": [
+      "experts",
+      "experts",
+      "parkKids",
+      "apres",
+      "influencers"
+    ],
+    "mainRun": 0.42,
+    "stars": [
+      22,
+      34,
+      46,
+      58,
+      70
+    ]
+  },
+  "race": {
+    "label": "Race Eve (size test)",
+    "names": [
+      "Championship Course"
+    ],
+    "rig": "borrowedBig",
+    "width": 80,
+    "length": 300,
+    "wander": 8,
+    "widthVar": 5,
+    "pitch": 0.28,
+    "steep": 0.5,
+    "steepBands": 2,
+    "steepLength": 40,
+    "moguls": 0.55,
+    "bareSpots": 5,
+    "pylons": 3,
+    "trees": 3,
+    "crowds": 3,
+    "crowdPool": [
+      "experts",
+      "parkKids",
+      "apres"
+    ],
+    "mainRun": 0.4,
+    "stars": [
+      22,
+      34,
+      46,
+      58,
+      70
+    ]
+  }
+}

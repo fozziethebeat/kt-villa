@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma"
 import { imageGenerator } from "@/lib/generate"
 import { imageSaver } from "@/lib/storage"
+import { hasRole } from "@/lib/auth-check"
 import { generateMagicCode } from "@/lib/utils"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -164,12 +165,19 @@ export async function selectBatchImage(batchId: string, batchImageId: string) {
 }
 
 export async function uploadBatchPhoto(batchId: string, formData: FormData) {
+    const isAdmin = await hasRole(["admin"])
+    if (!isAdmin) {
+        return { error: "Admin access required." }
+    }
+
     const file = formData.get("photo") as File | null
     if (!batchId || !file || file.size === 0) {
         return { error: "Please select a photo to upload." }
     }
 
-    if (!file.type.startsWith("image/")) {
+    const isImageMime = file.type.startsWith("image/")
+    const isImageExt = /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name || "")
+    if (!isImageMime && !isImageExt) {
         return { error: "Please upload an image file (JPG, PNG, or WebP)." }
     }
 
@@ -182,11 +190,21 @@ export async function uploadBatchPhoto(batchId: string, formData: FormData) {
         const rawBuffer = Buffer.from(arrayBuffer)
 
         // Auto-orient and optimize to clean editorial JPEG using sharp
-        const optimizedBuffer = await sharp(rawBuffer)
-            .rotate()
-            .resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true })
-            .jpeg({ quality: 86, mozjpeg: true })
-            .toBuffer()
+        let optimizedBuffer: Buffer
+        try {
+            optimizedBuffer = await sharp(rawBuffer)
+                .rotate()
+                .resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true })
+                .jpeg({ quality: 86, mozjpeg: true })
+                .toBuffer()
+        } catch (sharpError) {
+            // If already a small JPEG/PNG/WebP and sharp cannot decode it, surface a clear error for HEIC
+            if (/heic|heif/i.test(file.type || file.name)) {
+                return { error: "HEIC photos could not be decoded on the server. Please export or upload as JPG/PNG." }
+            }
+            console.warn("Sharp optimization failed, falling back to raw buffer:", sharpError)
+            optimizedBuffer = rawBuffer
+        }
 
         const timestamp = Date.now()
         const fileName = `batch-photos/${batchId}_${timestamp}.jpg`

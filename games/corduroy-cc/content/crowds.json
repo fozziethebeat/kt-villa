@@ -1,0 +1,7 @@
+{
+  "beginners": { "label": "Beginners", "leaves": "scraped ice at the bottom, lost gloves" },
+  "experts": { "label": "Experts", "leaves": "mogul fields" },
+  "parkKids": { "label": "Park kids", "leaves": "home-made kickers" },
+  "apres": { "label": "Après crowd", "leaves": "midnight sledging" },
+  "influencers": { "label": "Influencers", "leaves": "trampled snow, a ring light" }
+}

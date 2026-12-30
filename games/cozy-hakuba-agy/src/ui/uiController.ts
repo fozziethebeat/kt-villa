@@ -5,10 +5,10 @@ import { OverworldScene } from '../scenes/OverworldScene';
 import { getModuleIllustrationSvg, getProtagonistPortraitSvg, getRegionStampSubtitle } from '../art/hakubaArt';
 import {
   mountOnsenPipePuzzle,
-  mountPopUpServiceMiniGame,
   mountShuttleLogicPuzzle,
   mountTakibiFirepitPuzzle,
 } from '../puzzles/miniPuzzles';
+import { mountTactileServiceCounter } from '../puzzles/serviceCounter';
 import {
   mountEcholandLanternPuzzle,
   mountGoryuBotanicalPuzzle,
@@ -147,13 +147,17 @@ export class UIController {
 
     if (zone.type === 'forage') {
       const item = zone.itemReward || REGION_MAP[st.currentRegion].fetchItemName;
-      const amt = store.collectForageItem(st.currentRegion, item);
+      const res = store.collectForageItem(st.currentRegion, item);
+      if (!res.ok) {
+        this.showToast(res.reason || '☕ Not enough energy—rest in your van!');
+        return;
+      }
       this.scene.markForageZoneCollected(zone.id);
       const woke = store.checkStewardWakeUp(st.currentRegion);
       this.showToast(
         woke
           ? `✨ ${REGION_MAP[st.currentRegion].name} awakened in full color!`
-          : `🌿 +${amt} ${item}`
+          : `🌿 +${res.amount} ${item}${res.localIngredient ? ` & +${res.amount} ${res.localIngredient}` : ''}`
       );
       return;
     }
@@ -237,27 +241,45 @@ export class UIController {
     const playerEl = document.getElementById('hud-player');
     if (playerEl) playerEl.textContent = `${pDef.icon} ${st.playerName}`;
 
-    // Visual Stamp Strip (3 compact interactive chips — zero text walls!)
+    // Visual Stamp Strip (3-Beat Steward Arc for Regions 1-3, compact progress for others)
     const questBox = document.getElementById('hud-quest-summary');
     if (questBox) {
       const fetchDone = regProg.fetchCollected >= regDef.fetchItemRequired;
       const puzzleDone = regProg.puzzleSolved;
+      const has3Beat = Boolean(regDef.rushRevenueGoal);
       const forageIcon = regDef.zones.find((z) => z.type === 'forage')?.icon || '🪵';
 
-      questBox.innerHTML = `
-        <button type="button" class="stamp-chip ${fetchDone ? 'done' : ''}" id="chip-fetch">
-          <span>${fetchDone ? '✓' : forageIcon}</span>
-          <span>${regDef.fetchItemName} ${regProg.fetchCollected}/${regDef.fetchItemRequired}</span>
-        </button>
-        <button type="button" class="stamp-chip ${puzzleDone ? 'done' : ''}" id="chip-puzzle">
-          <span>${puzzleDone ? '✓' : '⚙️'}</span>
-          <span>${regDef.puzzleTitle}</span>
-        </button>
-        <button type="button" class="stamp-chip ${regProg.greenPivotBuilt ? 'done' : ''}" id="chip-pivot">
-          <span>${regProg.greenPivotBuilt ? '✓' : '🌱'}</span>
-          <span>${regProg.greenPivotBuilt ? 'Summer Pivot Active' : `Pivot (¥${regDef.greenPivotCost})`}</span>
-        </button>
-      `;
+      if (has3Beat) {
+        questBox.innerHTML = `
+          <button type="button" class="stamp-chip ${regProg.stewardCravingServed ? 'done' : ''}" id="chip-fetch">
+            <span>${regProg.stewardCravingServed ? '✓' : '💛'}</span>
+            <span>Beat 1: ${regDef.stewardName.split(' ')[0]}’s Craving</span>
+          </button>
+          <button type="button" class="stamp-chip ${fetchDone && puzzleDone ? 'done' : ''}" id="chip-puzzle">
+            <span>${fetchDone && puzzleDone ? '✓' : forageIcon}</span>
+            <span>Beat 2: ${regProg.fetchCollected}/${regDef.fetchItemRequired} &amp; Puzzle</span>
+          </button>
+          <button type="button" class="stamp-chip ${regProg.rushGoalMet ? 'done' : ''}" id="chip-pivot">
+            <span>${regProg.rushGoalMet ? '✓' : '🔥'}</span>
+            <span>Beat 3: Rush ¥${regProg.bestShiftRevenue}/¥${regDef.rushRevenueGoal}</span>
+          </button>
+        `;
+      } else {
+        questBox.innerHTML = `
+          <button type="button" class="stamp-chip ${fetchDone ? 'done' : ''}" id="chip-fetch">
+            <span>${fetchDone ? '✓' : forageIcon}</span>
+            <span>${regDef.fetchItemName} ${regProg.fetchCollected}/${regDef.fetchItemRequired}</span>
+          </button>
+          <button type="button" class="stamp-chip ${puzzleDone ? 'done' : ''}" id="chip-puzzle">
+            <span>${puzzleDone ? '✓' : '⚙️'}</span>
+            <span>${regDef.puzzleTitle}</span>
+          </button>
+          <button type="button" class="stamp-chip ${regProg.greenPivotBuilt ? 'done' : ''}" id="chip-pivot">
+            <span>${regProg.greenPivotBuilt ? '✓' : '🌱'}</span>
+            <span>${regProg.greenPivotBuilt ? 'Summer Pivot Active' : `Pivot (¥${regDef.greenPivotCost})`}</span>
+          </button>
+        `;
+      }
 
       document.getElementById('chip-fetch')?.addEventListener('click', () => {
         this.renderStewardModal();
@@ -278,11 +300,14 @@ export class UIController {
     const container = document.getElementById('char-select-body');
     if (!container) return;
 
-    const portraitSvg = getProtagonistPortraitSvg(this.selectedGender, this.selectedPersonality, 'winter');
+    const portraitHtml =
+      this.selectedGender === 'female'
+        ? `<img src="/art/portrait_yuki.jpg" alt="Yuki portrait" class="portrait-img-lg" />`
+        : getProtagonistPortraitSvg(this.selectedGender, this.selectedPersonality, 'winter');
 
     container.innerHTML = `
       <div class="ticket-top-row">
-        <div class="ticket-avatar-box">${portraitSvg}</div>
+        <div class="ticket-avatar-box">${portraitHtml}</div>
         <div class="ticket-inputs">
           <div class="name-row">
             <label for="input-player-name"><strong>Traveler Name</strong></label>
@@ -402,7 +427,7 @@ export class UIController {
       }
     }
 
-    const canServe = build.activeStations.length > 0;
+    const canServe = build.activeStations.length > 0 && !st.shiftCompletedToday;
     const speedPct = Math.round(build.fillSpeedMultiplier * 100);
 
     container.innerHTML = `
@@ -422,11 +447,11 @@ export class UIController {
             ${
               st.vanTier === 1
                 ? `<button type="button" id="btn-upgrade-chassis" class="secondary-btn">⬆️ Upgrade to Tier 2 4WD (¥${
-                    st.personality === 'tinkerer' ? 680 : 800
+                    st.personality === 'tinkerer' ? 1275 : 1500
                   })</button>`
                 : st.vanTier === 2
                 ? `<button type="button" id="btn-upgrade-chassis" class="secondary-btn">☀️ Upgrade to Tier 3 Solar (¥${
-                    st.personality === 'tinkerer' ? 1190 : 1400
+                    st.personality === 'tinkerer' ? 2210 : 2600
                   })</button>`
                 : `<span class="chip-btn active">☀️ Max Tier 3 Solar</span>`
             }
@@ -445,12 +470,18 @@ export class UIController {
               <span class="bs-val">${build.expectedCustomers} / shift</span>
             </div>
             <div class="build-stat-box">
-              <span class="bs-label">🎯 Perfect Zone</span>
-              <span class="bs-val">${build.sweetSpotWidth}%</span>
+              <span class="bs-label">⏱️ Shift Time</span>
+              <span class="bs-val">${build.shiftDurationSec}s</span>
             </div>
             <div class="build-stat-box">
-              <span class="bs-label">🐢 Pour Speed</span>
-              <span class="bs-val">${speedPct}%${speedPct < 100 ? ' (Easier!)' : ''}</span>
+              <span class="bs-label">🌿 Pantry</span>
+              <span class="bs-val">${
+                REGION_MAP[st.currentRegion].localIngredientName
+                  ? `${REGION_MAP[st.currentRegion].localIngredientIcon} ${
+                      st.inventory[REGION_MAP[st.currentRegion].localIngredientName!] || 0
+                    }`
+                  : `${speedPct}%`
+              }</span>
             </div>
             <div class="build-stat-box">
               <span class="bs-label">💰 Est. Shift</span>
@@ -471,12 +502,14 @@ export class UIController {
           <div class="van-service-launch-bar">
             <div>
               <strong>Menu:</strong> ${
-                canServe
+                build.activeStations.length > 0
                   ? build.activeStations.map((s) => `${s.itemIcon} ¥${s.payout}`).join(' · ')
                   : 'No active stations installed'
               }
             </div>
-            <button type="button" id="btn-start-popup-shift" class="primary-cta-btn" ${canServe ? '' : 'disabled'}>☕ Open Service Window</button>
+            <button type="button" id="btn-start-popup-shift" class="primary-cta-btn" ${canServe ? '' : 'disabled'}>${
+              st.shiftCompletedToday ? '🌙 Shift Done (Sleep)' : '☕ Open Service Counter'
+            }</button>
           </div>
         </div>
 
@@ -567,6 +600,10 @@ export class UIController {
 
   private startTactileServiceMiniGame(): void {
     const st = store.getState();
+    if (st.shiftCompletedToday) {
+      this.showToast('🌙 Today’s shift is complete! Click Next Day to rest & open tomorrow.');
+      return;
+    }
     const build = store.computeVanBuildSummary();
     if (build.activeStations.length === 0) {
       this.showToast('⚠️ Install at least 1 Cafe, Gear, or Craft station in your van first!');
@@ -576,10 +613,18 @@ export class UIController {
     if (!body) return;
 
     this.openModalSafely('dialog-service-minigame');
-    mountPopUpServiceMiniGame(body, st.season, build, (earnedYen, servedCount) => {
-      const res = store.recordServiceMiniGameResult(earnedYen, servedCount);
+    mountTactileServiceCounter(body, st.currentRegion, st.season, build, (result) => {
+      const res = store.recordServiceMiniGameResult(
+        result.earnedYen,
+        result.customersServed,
+        result.servedStewardCraving
+      );
       this.closeModalSafely('dialog-service-minigame');
-      this.showToast(`☕ Served ${res.customersServed} visitors · +¥${res.earnedYen}!`);
+      this.showToast(
+        res.wokeRegion
+          ? `✨ ${REGION_MAP[st.currentRegion].name} WOKE UP IN FULL COLOR! (+¥${res.earnedYen})`
+          : `☕ Served ${res.customersServed} visitors · +¥${res.earnedYen}!`
+      );
     });
   }
 
@@ -589,42 +634,60 @@ export class UIController {
     const st = store.getState();
     const regDef = REGION_MAP[st.currentRegion];
     const regProg = st.regions[st.currentRegion];
+    const has3Beat = Boolean(regDef.rushRevenueGoal);
 
-    const canWake = regProg.fetchCollected >= regDef.fetchItemRequired && regProg.puzzleSolved && !regProg.stewardHelped;
+    const beat2Done = regProg.fetchCollected >= regDef.fetchItemRequired && regProg.puzzleSolved;
+    let dialogueText = `"Welcome, ${st.playerName}. ${regDef.questDescription}"`;
+    if (regDef.beatDialogues) {
+      if (regProg.stewardHelped) dialogueText = `"${regDef.beatDialogues[3]}"`;
+      else if (regProg.stewardCravingServed && beat2Done) dialogueText = `"${regDef.beatDialogues[2]}"`;
+      else if (regProg.stewardCravingServed) dialogueText = `"${regDef.beatDialogues[1]}"`;
+      else dialogueText = `"${regDef.beatDialogues[0]}"`;
+    }
+
+    const avatarHtml = regDef.portraitUrl
+      ? `<img src="${regDef.portraitUrl}" alt="${regDef.stewardName}" class="steward-portrait-img" />`
+      : `<div class="steward-avatar">${regDef.zones[0]?.icon || '🏮'}</div>`;
 
     body.innerHTML = `
       <div class="steward-card">
         <div class="steward-header">
-          <div class="steward-avatar">${regDef.zones[0]?.icon || '🏮'}</div>
+          ${avatarHtml}
           <div>
             <h3>${regDef.stewardName}</h3>
             <div class="sub-note">${regDef.stewardTitle} · ${regDef.japaneseName}</div>
           </div>
         </div>
 
-        <blockquote class="steward-dialogue">
-          ${
-            regProg.stewardHelped
-              ? `"Look how warm ${regDef.name} feels now, ${st.playerName}! ${
-                  regProg.greenPivotBuilt
-                    ? 'Summer and winter travelers both gather here!'
-                    : `Let's build "${regDef.greenPivotTitle}" so summer travelers still visit when the snow melts."`
-                }"`
-              : `"Welcome, ${st.playerName}. ${regDef.questDescription}"`
-          }
-        </blockquote>
+        <blockquote class="steward-dialogue">${dialogueText}</blockquote>
 
         <div class="steward-checklist">
+          ${
+            has3Beat
+              ? `<div class="check-row ${regProg.stewardCravingServed ? 'done' : ''}">
+                  <span>Beat 1 · Serve VIP Craving at Van Counter (${regDef.stewardCravingName})</span>
+                  <strong>${regProg.stewardCravingServed ? '✓ Served!' : 'Open Van Counter'}</strong>
+                </div>`
+              : ''
+          }
           <div class="check-row ${regProg.fetchCollected >= regDef.fetchItemRequired ? 'done' : ''}">
-            <span>Forage ${regDef.fetchItemName}</span>
+            <span>Beat 2a · Forage ${regDef.fetchItemName}${regDef.localIngredientName ? ` (+ ${regDef.localIngredientIcon} ${regDef.localIngredientName})` : ''}</span>
             <strong>${regProg.fetchCollected} / ${regDef.fetchItemRequired}</strong>
           </div>
           <div class="check-row ${regProg.puzzleSolved ? 'done' : ''}">
-            <span>${regDef.puzzleTitle}</span>
+            <span>Beat 2b · ${regDef.puzzleTitle}</span>
             <strong>${regProg.puzzleSolved ? '✓ Restored' : 'Pending'}</strong>
           </div>
+          ${
+            has3Beat
+              ? `<div class="check-row ${regProg.rushGoalMet ? 'done' : ''}">
+                  <span>Beat 3 · Neighborhood Pop-Up Rush Goal</span>
+                  <strong>${regProg.rushGoalMet ? '✓ Goal Met!' : `¥${regProg.bestShiftRevenue} / ¥${regDef.rushRevenueGoal}`}</strong>
+                </div>`
+              : ''
+          }
           <div class="check-row ${regProg.greenPivotBuilt ? 'done' : ''}">
-            <span>🌱 ${regDef.greenPivotTitle}</span>
+            <span>🌱 Green Season Pivot · ${regDef.greenPivotTitle}</span>
             <strong>${regProg.greenPivotBuilt ? '✓ Active' : `¥${regDef.greenPivotCost}`}</strong>
           </div>
         </div>
@@ -633,11 +696,6 @@ export class UIController {
           ${
             !regProg.puzzleSolved
               ? `<button type="button" id="btn-steward-open-puzzle" class="primary-cta-btn">⚙️ Open Puzzle</button>`
-              : ''
-          }
-          ${
-            canWake
-              ? `<button type="button" id="btn-steward-wake-now" class="primary-cta-btn">✨ Light Hearth &amp; Wake Region</button>`
               : ''
           }
           ${
@@ -655,11 +713,6 @@ export class UIController {
       this.closeModalSafely('dialog-steward');
       this.renderPuzzleModal();
       this.openModalSafely('dialog-puzzle');
-    });
-
-    document.getElementById('btn-steward-wake-now')?.addEventListener('click', () => {
-      store.checkStewardWakeUp(st.currentRegion);
-      this.renderStewardModal();
     });
 
     document.getElementById('btn-steward-build-pivot')?.addEventListener('click', () => {

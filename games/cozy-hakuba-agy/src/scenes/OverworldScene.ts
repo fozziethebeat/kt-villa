@@ -55,9 +55,20 @@ export class OverworldScene extends Phaser.Scene {
   private wakeRadius = 150;
   private targetWakeRadius = 150;
   private collectedZoneIds: Set<string> = new Set();
+  private lastForageResetVersion = 0;
+  private paintedBgImage?: Phaser.GameObjects.Image;
 
   constructor() {
     super({ key: 'OverworldScene' });
+  }
+
+  preload(): void {
+    this.load.image('bg_station_winter', '/art/bg_station_winter.jpg');
+    this.load.image('bg_station_green', '/art/bg_station_green.jpg');
+    this.load.image('bg_snowpeak_winter', '/art/bg_snowpeak_winter.jpg');
+    this.load.image('bg_snowpeak_green', '/art/bg_snowpeak_green.jpg');
+    this.load.image('bg_happo_winter', '/art/bg_happo_winter.jpg');
+    this.load.image('bg_happo_green', '/art/bg_happo_green.jpg');
   }
 
   public setZoneInteractHandler(fn: ZoneActionCallback): void {
@@ -66,15 +77,16 @@ export class OverworldScene extends Phaser.Scene {
 
   create(): void {
     this.bgGraphics = this.add.graphics();
-    this.roadGraphics = this.add.graphics();
-    this.buildingContainer = this.add.container(0, 0);
-    this.mistVeilGraphics = this.add.graphics();
-    this.wakeGlowGraphics = this.add.graphics();
-    this.steamGraphics = this.add.graphics();
-    this.touristGraphics = this.add.graphics();
+    this.paintedBgImage = this.add.image(540, 280, 'bg_station_winter').setDisplaySize(1080, 560).setDepth(1);
+    this.roadGraphics = this.add.graphics().setDepth(2);
+    this.buildingContainer = this.add.container(0, 0).setDepth(3);
+    this.mistVeilGraphics = this.add.graphics().setDepth(5);
+    this.wakeGlowGraphics = this.add.graphics().setDepth(6);
+    this.steamGraphics = this.add.graphics().setDepth(16);
+    this.touristGraphics = this.add.graphics().setDepth(17);
     this.vanContainer = this.add.container(0, 0);
     this.playerContainer = this.add.container(this.playerX, this.playerY);
-    this.weatherGraphics = this.add.graphics();
+    this.weatherGraphics = this.add.graphics().setDepth(40);
 
     const st = store.getState();
     registerHakubaTextures(this, st.gender, st.personality, st.season);
@@ -171,13 +183,31 @@ export class OverworldScene extends Phaser.Scene {
     const regDef = REGION_MAP[st.currentRegion];
     const regProg = st.regions[st.currentRegion];
 
+    if (st.forageResetVersion !== this.lastForageResetVersion) {
+      this.collectedZoneIds.clear();
+      this.lastForageResetVersion = st.forageResetVersion;
+    }
+
     registerHakubaTextures(this, st.gender, st.personality, st.season);
     this.playerSprite.setTexture('player_sprite');
 
     this.targetWakeRadius = regProg.stewardHelped ? 980 : 185;
 
-    this.drawAlpineBackdrop(st.season, regProg.stewardHelped);
-    this.drawLandmarksAndArchitecture(st.currentRegion, st.season, regProg.stewardHelped, regProg.greenPivotBuilt);
+    const paintedKey = `bg_${st.currentRegion}_${st.season}`;
+    const hasPaintedBg = this.textures.exists(paintedKey) && (st.currentRegion === 'station' || st.currentRegion === 'snowpeak' || st.currentRegion === 'happo');
+
+    if (hasPaintedBg && this.paintedBgImage) {
+      this.bgGraphics.clear();
+      this.roadGraphics.clear();
+      this.buildingContainer.removeAll(true);
+      this.paintedBgImage.setTexture(paintedKey).setDisplaySize(1080, 560).setVisible(true);
+      this.paintedBgImage.setTint(regProg.stewardHelped ? 0xffffff : 0xd9d2c5);
+    } else {
+      this.paintedBgImage?.setVisible(false);
+      this.drawAlpineBackdrop(st.season, regProg.stewardHelped);
+      this.drawLandmarksAndArchitecture(st.currentRegion, st.season, regProg.stewardHelped, regProg.greenPivotBuilt);
+    }
+
     this.drawVanExterior(st.currentRegion, st.vanTier);
     this.buildInteractiveProps(regDef.zones, regProg.stewardHelped, regProg.greenPivotBuilt);
     this.spawnSeasonalTourists(

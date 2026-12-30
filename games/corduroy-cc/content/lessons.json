@@ -1,0 +1,48 @@
+[
+  {
+    "title": "Stripes", "grade": "practice", "seed": 4,
+    "weather": ["clear", "clear", "clear"], "rules": { "setting": false, "items": false }, "guide": true,
+    "intro": ["A small slope, good weather and plenty of time.", "", "Follow the dashed line. Drive right off the end", "of the slope, turn around, and come back beside", "the stripe you just made."],
+    "steps": [
+      { "until": "halfway", "text": "Hold W and follow the dashed line. Steer with A and D" },
+      { "until": "top", "text": "Keep going, right past the top flags. Snow beyond them isn't scored" },
+      { "until": "turned", "text": "Turn around up here, where the mess is free, and find the new line" },
+      { "until": "lane:2", "text": "Come down beside your first stripe, overlapping it a little" },
+      { "until": "lane:4", "text": "Same again at the bottom: off the end, turn, back up" },
+      { "until": "corduroy:85", "text": "That's the whole trick. Ignore small gaps and keep the stripes long" },
+      { "until": "end", "text": "Lovely. Press Tab, then Enter, to finish early" }
+    ]
+  },
+  {
+    "title": "Let it set", "grade": "green", "seed": 5,
+    "weather": ["cloud", "cloud", "cloud"], "rules": { "setting": true, "items": false }, "guide": true,
+    "intro": ["Corduroy needs two hours to firm up. It's teal", "until then, and white on the map once it's set.", "", "Driving over it starts the two hours again, and", "anything unset at dawn only counts half."],
+    "steps": [
+      { "until": "lane:1", "text": "Start as before: up the left edge, off the top, back beside it" },
+      { "until": "slot:1", "text": "Teal stripes are still setting. Work away from them, never back across" },
+      { "until": "wait:25", "text": "Your first stripes have set. They're safe as long as you stay off them" },
+      { "until": "end", "text": "Keep the stripes coming. After about 05:00 new ones won't set in time" }
+    ]
+  },
+  {
+    "title": "Beat the snow", "grade": "green", "seed": 3,
+    "weather": ["cloud", "snow", "clear"], "rules": { "setting": true, "items": false }, "guide": false,
+    "intro": ["Snow arrives at 01:00 and buries everything above", "the snow line, about halfway up.", "", "Groom the bottom half first, turning just above the", "blue line. Save the top for when the snow stops."],
+    "steps": [
+      { "until": "slot:1", "text": "Groom below the blue snow line only. Turn just above it" },
+      { "until": "slot:2", "text": "Snowing: anything above the line is being buried. Finish the bottom" },
+      { "until": "end", "text": "It's stopped. Now groom the top half, and don't cross the bottom again" }
+    ]
+  },
+  {
+    "title": "Pick your battles", "grade": "blue", "seed": 1,
+    "weather": ["cloud", "cloud", "clear"], "rules": { "setting": true, "items": true }, "guide": false,
+    "intro": ["A blue is too big to finish neatly. The main run,", "between the yellow flags, counts double: do it first.", "", "Blinking pink things are lost property. Let go of W", "to coast over them, or they jam the tiller."],
+    "steps": [
+      { "until": "wait:20", "text": "Head for the main run, between the yellow flags. It counts double" },
+      { "until": "wait:25", "text": "The darker band is steep. Groom it going down, or lift both tools to climb" },
+      { "until": "items", "text": "Lost property blinks. Let go of W before you reach it" },
+      { "until": "end", "text": "Main run first, then widen out from it, one stripe at a time" }
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "cell": 0.5,
+  "shiftSeconds": 300,
+  "startHour": 22,
+  "shiftHours": 9,
+  "spoilDepth": 0.04,
+  "feather": 0.03,
+  "tillTolerance": 0.04,
+  "tillFalloff": 0.14,
+  "bareDepth": 0.2,
+  "bumpDepth": 0.12,
+  "score": {
+    "corduroy": 0.7,
+    "surface": 0.3
+  },
+  "margin": 11,
+  "shoulder": 4.5,
+  "baseDepth": 0.5,
+  "mogulSize": 5,
+  "setSeconds": 67,
+  "unsetValue": 0.5,
+  "slotSeconds": 100,
+  "buryUnset": 0.02,
+  "burySet": 0.05,
+  "freshDensity": 0.12,
+  "iceScrape": 6,
+  "itemSpeed": 5,
+  "jamSeconds": 4,
+  "itemBonus": 1,
+  "sledgeAt": [
+    95,
+    135
+  ],
+  "mainRunWeight": 2
+}

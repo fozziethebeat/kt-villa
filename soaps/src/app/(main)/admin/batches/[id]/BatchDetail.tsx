@@ -87,22 +87,79 @@ export function BatchDetail({ batch }: { batch: BatchData }) {
     const [isDeleting, setIsDeleting] = useState(false)
     const [copied, setCopied] = useState(false)
 
+    /**
+     * Resize and compress the selected image client-side before sending to the
+     * Server Action so large smartphone photos stay well under Next.js (1MB default)
+     * and Vercel serverless (4.5MB hard cap) request body limits.
+     */
+    const preparePhotoForUpload = async (file: File): Promise<File> => {
+        const MAX_WIDTH = 1600
+        const MAX_HEIGHT = 2000
+        const QUALITY = 0.86
+
+        const objectUrl = URL.createObjectURL(file)
+        try {
+            const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const el = new Image()
+                el.onload = () => resolve(el)
+                el.onerror = () => reject(new Error('Could not decode image in browser'))
+                el.src = objectUrl
+            })
+
+            let { naturalWidth: width, naturalHeight: height } = img
+            if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+                const ratio = Math.min(MAX_WIDTH / width, MAX_HEIGHT / height)
+                width = Math.round(width * ratio)
+                height = Math.round(height * ratio)
+            }
+
+            const canvas = document.createElement('canvas')
+            canvas.width = width
+            canvas.height = height
+            const ctx = canvas.getContext('2d')
+            if (!ctx) return file
+
+            ctx.drawImage(img, 0, 0, width, height)
+
+            const blob = await new Promise<Blob | null>((resolve) =>
+                canvas.toBlob(resolve, 'image/jpeg', QUALITY)
+            )
+            if (!blob) return file
+
+            const baseName = file.name.replace(/\.[^.]+$/, '') || 'soap-photo'
+            return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' })
+        } catch {
+            // Fall back to original file if browser canvas decoding fails
+            return file
+        } finally {
+            URL.revokeObjectURL(objectUrl)
+        }
+    }
+
     const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0]
         if (!file) return
         setPhotoError('')
-        const formData = new FormData()
-        formData.append('photo', file)
 
         startPhotoTransition(async () => {
-            const result = await uploadBatchPhoto(batch.id, formData)
-            if (result.success && result.photoUrl) {
-                setPhotoUrl(result.photoUrl)
-            } else {
-                setPhotoError(result.error || 'Failed to upload photo')
-            }
-            if (photoInputRef.current) {
-                photoInputRef.current.value = ''
+            try {
+                const preparedFile = await preparePhotoForUpload(file)
+                const formData = new FormData()
+                formData.append('photo', preparedFile)
+
+                const result = await uploadBatchPhoto(batch.id, formData)
+                if (result.success && result.photoUrl) {
+                    setPhotoUrl(result.photoUrl)
+                } else {
+                    setPhotoError(result.error || 'Failed to upload photo')
+                }
+            } catch (err) {
+                console.error('Photo upload error:', err)
+                setPhotoError('Upload failed — the image may be too large or the connection was interrupted. Please try again.')
+            } finally {
+                if (photoInputRef.current) {
+                    photoInputRef.current.value = ''
+                }
             }
         })
     }

@@ -1,0 +1,132 @@
+{
+  "kinds": {
+    "clear": {
+      "label": "Clear, cold",
+      "cure": 1.5,
+      "tip": "sets fast"
+    },
+    "cloud": {
+      "label": "Cloudy",
+      "cure": 1,
+      "tip": ""
+    },
+    "snow": {
+      "label": "Snow",
+      "cure": 0.8,
+      "tip": "upper half only"
+    },
+    "wind": {
+      "label": "Wind",
+      "cure": 1.2,
+      "tip": "drifts"
+    },
+    "thaw": {
+      "label": "Thaw",
+      "cure": 0.35,
+      "tip": "lower half goes wet"
+    },
+    "freeze": {
+      "label": "Hard freeze",
+      "cure": 1.5,
+      "tip": "wet snow turns to ice"
+    },
+    "fog": {
+      "label": "Fog",
+      "cure": 1,
+      "tip": "short view"
+    }
+  },
+  "fronts": [
+    {
+      "weight": 2,
+      "slots": [
+        "cloud",
+        "clear",
+        "clear"
+      ]
+    },
+    {
+      "weight": 2,
+      "slots": [
+        "snow",
+        "cloud",
+        "clear"
+      ]
+    },
+    {
+      "weight": 3,
+      "slots": [
+        "cloud",
+        "snow",
+        "clear"
+      ]
+    },
+    {
+      "weight": 2,
+      "slots": [
+        "clear",
+        "cloud",
+        "snow"
+      ]
+    },
+    {
+      "weight": 2,
+      "slots": [
+        "cloud",
+        "wind",
+        "clear"
+      ]
+    },
+    {
+      "weight": 2,
+      "slots": [
+        "clear",
+        "cloud",
+        "wind"
+      ]
+    },
+    {
+      "weight": 2,
+      "slots": [
+        "thaw",
+        "freeze",
+        "clear"
+      ]
+    },
+    {
+      "weight": 1,
+      "slots": [
+        "thaw",
+        "thaw",
+        "freeze"
+      ]
+    },
+    {
+      "weight": 1,
+      "slots": [
+        "fog",
+        "cloud",
+        "clear"
+      ]
+    },
+    {
+      "weight": 1,
+      "slots": [
+        "clear",
+        "fog",
+        "snow"
+      ]
+    }
+  ],
+  "confidence": [
+    0.95,
+    0.8,
+    0.7
+  ],
+  "snowTop": 0.16,
+  "drift": 0.4,
+  "driftReach": 0.4,
+  "thawLine": 0.5,
+  "freezeSeconds": 15,
+  "snowLine": 0.55
+}
